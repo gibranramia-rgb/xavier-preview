@@ -1,0 +1,1344 @@
+/* The Xavier. 5 & 7 Charles Street, Truro, Nova Scotia
+   Palette scene: dusk on Charles Street at the end of October. White walls and pale oak
+   inside, a blue evening outside, and the windows coming on one at a time.
+   The lit window is the only accent. Everything else stays quiet. */
+
+:root {
+  --bone:      oklch(0.978 0.004 85);
+  --paper:     oklch(0.993 0.002 85);
+  --panel:     oklch(0.953 0.006 85);
+  --rule:      oklch(0.880 0.008 85);
+  --ink:       oklch(0.225 0.012 255);
+  --ink-soft:  oklch(0.405 0.012 255);
+  --night:     oklch(0.190 0.014 255);
+  --night-up:  oklch(0.245 0.014 255);
+  --night-rule:oklch(0.380 0.014 255);
+  --on-night:  oklch(0.965 0.006 85);
+  --on-night-soft: oklch(0.820 0.010 85);
+  --window:    oklch(0.830 0.115 78);
+  --window-up: oklch(0.885 0.095 82);
+  --window-deep: oklch(0.480 0.100 65);
+  --cream:     oklch(0.955 0.050 86);  /* the hero wordmark: the lit window at full brightness */
+
+  --display: "Newsreader", Georgia, "Times New Roman", serif;
+  --body: "Newsreader", Georgia, "Times New Roman", serif;
+  --label: "Archivo", "Helvetica Neue", Arial, sans-serif;
+
+  /* one type scale: three small sizes for interface text, five display steps */
+  --fs-meta: 0.8125rem;  /* 13px: credits, captions, table heads, fine print */
+  --fs-label: 0.875rem;  /* 14px: labels, nav, small headings */
+  --fs-ui: 1rem;         /* 16px: buttons, list rows, inputs */
+  --d0: clamp(2.6rem, 1.4rem + 4.4vw, 6.4rem);  /* statement: the step the page was missing */
+  --d1: clamp(2.4rem, 1.3rem + 2.8vw, 4.2rem);
+  --d2: clamp(2rem, 1.5rem + 1.6vw, 3.2rem);
+  --d3: clamp(1.75rem, 1.4rem + 1.1vw, 2.5rem);
+  --d4: clamp(1.5rem, 1.25rem + 0.8vw, 2.1rem);
+  --d5: clamp(1.25rem, 1.15rem + 0.45vw, 1.6rem);
+
+  --ease: cubic-bezier(0.22, 0.68, 0.24, 1);
+  --gutter: clamp(20px, 3.6vw, 64px);
+  --col: calc(100% - (var(--gutter) * 2));
+  --nav-h: 68px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--nav-h); }
+
+body {
+  margin: 0;
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--body);
+  font-optical-sizing: auto;
+  font-size: clamp(1.09rem, 1.02rem + 0.28vw, 1.25rem);
+  line-height: 1.55;
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* a quiet film grain so flat areas have some tooth */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+
+img, video { max-width: 100%; height: auto; display: block; }
+picture { display: contents; }
+figure { margin: 0; }
+
+h1, h2, h3, h4 {
+  font-family: var(--display);
+  font-weight: 400;
+  margin: 0;
+  text-wrap: balance;
+  letter-spacing: -0.028em;
+  line-height: 1.02;
+}
+h2 { font-size: var(--d1); }
+h3 { font-size: var(--d3); letter-spacing: -0.024em; line-height: 1.06; }
+/* small section labels, where the content says the rest */
+h2.sec-label { font-family: var(--label); font-size: var(--fs-label); font-weight: 500; letter-spacing: 0; line-height: 1.3; color: var(--ink-soft); }
+p  { margin: 0; }
+
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+.on-dark :focus-visible, .hero :focus-visible, .site-head:not(.is-solid) :focus-visible { outline-color: var(--window); }
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--ink);
+  color: var(--bone);
+  padding: 16px 20px;
+  font-family: var(--label);
+  font-size: var(--fs-meta);
+  z-index: 100;
+}
+.skip:focus { left: 12px; top: 12px; }
+
+.wrap { width: var(--col); margin-inline: auto; }
+main:focus, section[tabindex="-1"]:focus, .form-msg:focus { outline: none; }
+
+
+
+/* ---------- buttons ---------- */
+
+.btn {
+  font-family: var(--label);
+  font-weight: 500;
+  font-size: var(--fs-ui);
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  padding: 16px 28px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-block;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.btn-primary { background: var(--window); color: var(--ink); }
+.btn-primary:hover, .btn-primary:focus-visible { background: var(--window-up); color: var(--ink); }
+.btn-ghost { color: var(--on-night); border-color: oklch(0.965 0.006 85 / 0.5); }
+.btn-ghost:hover, .btn-ghost:focus-visible { border-color: var(--on-night); background: oklch(0.965 0.006 85 / 0.12); color: var(--on-night); }
+
+/* ---------- header ---------- */
+
+/* The page is laid out with `viewport-fit=cover`, so on a notched phone it runs underneath
+   the status bar and nothing was covering that strip: page text scrolled through it above
+   the header. The fix is the documented one — stay at `top: 0` and grow the header's own
+   background up into the inset with padding. `top: env(safe-area-inset-top)` is the wrong
+   half of it: that pushes the header down and leaves the same strip showing above it.
+   Where there is no inset the value is 0 and nothing changes. */
+.site-head {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  color: var(--on-night);
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease), box-shadow 0.35s var(--ease), transform 0.3s var(--ease);
+}
+/* over the hero the header has no ground of its own, so the pale wordmark was sitting
+   straight on the photo. A short scrim guarantees it reads whatever the sky is doing. */
+.site-head::before {
+  content: "";
+  position: absolute; inset: 0 0 auto; height: calc(var(--nav-h) * 1.9);
+  background: linear-gradient(oklch(0.19 0.014 255 / 0.55), oklch(0.19 0.014 255 / 0));
+  pointer-events: none; opacity: 1;
+  transition: opacity 0.35s var(--ease);
+}
+.site-head.is-solid::before { opacity: 0; }
+/* The scrim used to run the full width, and on desktop the 180px "THE" sits right under it:
+   its top half went grey while "XAVIER" stayed flat cream, which read as gradient text. Over
+   the hero the brand is hidden, so the left side has nothing to protect. Mask the scrim to
+   the nav side. Phones hide "THE" and keep the full scrim. */
+@media (min-width: 761px) {
+  .site-head::before {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 46%, #000 72%);
+    mask-image: linear-gradient(to right, transparent 0, transparent 46%, #000 72%);
+  }
+}
+/* phones: the header steps aside on the way down and returns on the way up */
+/* Over the hero the header has no ground of its own, and Safari 26 on iPhone and iPad still
+   counts it: it decides what to paint behind the status bar from whatever pinned element sits
+   at the top edge, and a transparent one is judged unreliably — the colour behind the clock
+   can freeze. A pinned element that is transparent AND ignores taps is skipped cleanly, so
+   the bar ignores taps until it takes a ground, and the things in it take them back.
+   (HawkShift, "What iOS 26 Safari puts behind the clock", Sept 2026, tested on device.) */
+.site-head:not(.is-solid):not(.menu-open) { pointer-events: none; }
+.site-head .brand, .site-head .head-nav, .site-head .head-menu { pointer-events: auto; }
+.site-head.is-tucked { transform: translateY(-100%); }
+.site-head:focus-within { transform: none; }
+/* Frosted, not solid. A solid bone band was the same colour and near the same height as the
+   caption strips in the Inside gallery ("Kitchen · Stone counters"), so on the way down it
+   read as one more strip of page that had got stuck, not as a layer over the page. Letting
+   the photograph come through, blurred and lifted, is what separates it. The hairline drops
+   to a tint of ink for the same reason: a full --rule line drew the strip's edge. */
+.site-head.is-solid {
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow: 0 1px 0 oklch(0.225 0.012 255 / 0.08);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-head.is-solid {
+    background: oklch(0.978 0.004 85 / 0.78);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: blur(18px) saturate(1.3);
+  }
+}
+/* Over the statement, the form and the footer the pale frost turned flat grey and drew a
+   hard seam where the form card passed under it. There the header goes dark with the page.
+   motion.js sets .on-night from whatever section is under the header. */
+.site-head.is-solid.on-night {
+  background: var(--night);
+  color: var(--on-night);
+  box-shadow: 0 1px 0 oklch(0.965 0.006 85 / 0.08);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-head.is-solid.on-night { background: oklch(0.190 0.014 255 / 0.84); }
+}
+.site-head.on-night :focus-visible { outline-color: var(--window); }
+
+.head-row {
+  position: relative;
+  width: var(--col);
+  height: var(--nav-h);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; padding-block: 12px; flex: none; transition: opacity 0.25s var(--ease); }
+.brand:hover, .brand:focus-visible { opacity: 0.72; }
+.skip:hover { background: var(--night-up); }
+.brand svg { flex: none; }
+.brand span {
+  font-family: var(--label);
+  font-stretch: 112%;
+  font-weight: 500;
+  font-size: var(--fs-label);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.head-nav { display: flex; align-items: center; gap: clamp(16px, 2.2vw, 32px); font-family: var(--label); font-size: var(--fs-label); }
+.head-nav a:not(.btn) {
+  color: inherit;
+  text-decoration: none;
+  padding-block: 12px;
+  min-width: 44px;
+  text-align: center;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 8px) / 0 1px;
+  transition: background-size 0.3s var(--ease);
+}
+.head-nav a:not(.btn):hover, .head-nav a:not(.btn):focus-visible { background-size: 100% 1px; }
+.head-nav .btn { padding: 12px 16px; font-size: var(--fs-label); }
+@media (max-width: 1040px) { .head-nav .opt { display: none; } }
+@media (max-width: 860px) { .head-nav .tel { display: none; } }
+@media (max-width: 760px) {
+  .head-nav .btn, .head-nav .opt { display: none; }
+  .brand span { font-size: var(--fs-meta); }
+}
+
+/* ---------- phones: one Menu button and a sheet, ported from the Fleming ----------
+   What was here before was the desktop nav with four of its five links hidden: the brand
+   pinned left, "Suites" and "Truro" pinned right, and nothing between them — two
+   destinations out of six sections, in a 68px band. The floating bar at the foot already
+   carries Call, Text and Book a viewing, so the header only has to do one thing on a phone,
+   which is get you to a section. All six now live in the sheet, Questions included, which
+   had no link at any width. */
+.head-menu, .menu-sheet { display: none; }
+html:not(.js) .head-menu { display: none !important; }
+@media (max-width: 760px) {
+  :root { --nav-h: 56px; }
+  .head-nav { display: none; }
+  /* The monogram is an X, and an X at the top corner of a bar is a close button — the
+     screenshot that prompted this read as a dismissible banner. The name alone carries it
+     here; the mark stays at desktop, where the bar is full of links and reads as a nav. */
+  .brand svg { display: none; }
+  .head-menu {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 0 2px; margin-right: -2px;
+    background: none; border: 0; color: inherit; cursor: pointer;
+    font-family: var(--label); font-size: var(--fs-label); font-weight: 500; letter-spacing: 0.02em;
+    transition: opacity 0.25s var(--ease);
+  }
+  .head-menu:hover { opacity: 0.72; }
+  .head-menu i { display: grid; gap: 5px; width: 18px; }
+  .head-menu i::before, .head-menu i::after {
+    content: ""; height: 1.5px; background: currentColor;
+    transition: transform 0.35s var(--ease);
+  }
+  .site-head.menu-open .head-menu i::before { transform: translateY(3.25px) rotate(45deg); }
+  .site-head.menu-open .head-menu i::after { transform: translateY(-3.25px) rotate(-45deg); }
+
+  /* open: the header gives up its ground and sits on the sheet, in the sheet's colours */
+  .site-head.menu-open {
+    z-index: 40; transform: none;
+    background: transparent; box-shadow: none; color: var(--on-night);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .site-head.menu-open::before { opacity: 0; }
+  .js .site-head.menu-open .brand { opacity: 1; visibility: visible; }
+
+  .menu-sheet {
+    display: flex; flex-direction: column; justify-content: center;
+    position: fixed; inset: 0; z-index: 35;
+    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 24px) var(--gutter)
+             calc(40px + env(safe-area-inset-bottom, 0px));
+    background: var(--night); color: var(--on-night);
+    overflow-y: auto; overscroll-behavior: contain;
+    opacity: 0; visibility: hidden; transform: translateY(-8px);
+    transition: opacity 0.35s var(--ease), transform 0.45s var(--ease), visibility 0s linear 0.45s;
+  }
+  html.menu-open { overflow: hidden; }
+  html.menu-open .menu-sheet { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .menu-sheet nav { display: grid; border-top: 1px solid var(--night-rule); }
+  .menu-sheet nav a {
+    display: block; padding: 14px 0;
+    border-bottom: 1px solid var(--night-rule);
+    font-family: var(--display); font-size: var(--d3); font-weight: 400;
+    letter-spacing: -0.015em; line-height: 1.1;
+    color: var(--on-night); text-decoration: none;
+    transition: color 0.25s var(--ease);
+  }
+  .menu-sheet nav a:hover, .menu-sheet nav a:focus-visible { color: var(--window-up); }
+  /* the one place the lit amber goes, as everywhere else on the site: the viewing */
+  .menu-sheet nav .menu-go { color: var(--window); }
+  /* the links are padded past the 44px tap height and the block pulled up by the same 12px, so
+     the type sits where it did and only the hit area grows */
+  .menu-foot {
+    display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 16px;
+    font-family: var(--label); font-size: var(--fs-label);
+  }
+  .menu-foot a { display: inline-block; padding-block: 12px; color: var(--on-night-soft); text-decoration: underline; text-decoration-color: var(--night-rule); text-underline-offset: 0.3em; }
+  .menu-foot a:hover, .menu-foot a:focus-visible { color: var(--on-night); }
+}
+
+/* ---------- phones: the header floats, rounded, like the bar at the foot ----------
+   Gibran: "it looks like it's sitting in the middle of the page — should the corners be
+   rounded too?" It was. On iOS 26 Safari the page runs up behind the status bar, and what
+   gets drawn behind the clock is decided by the pinned element at the very top edge: give
+   it a colour and Safari paints a solid strip, leave it transparent and the page shows
+   through. This header was transparent over the hero and solid after it, so Safari usually
+   decided "page", and the solid bar then sat a status bar's height down the screen with
+   the page scrolling above it — a square-cornered band in the middle of nowhere.
+
+   Two ways out, both tested by others on device. A fully opaque bar at the top edge makes
+   Safari paint the strip in the bar's colour, so the bar looks welded on — at the cost of a
+   status bar plus a header, a hundred-odd pixels of solid band on every screen. Or the bar
+   stops touching the top: start it 12px down and Safari's check passes straight over it,
+   the page runs behind the clock edge to edge, and the bar is honestly a floating object.
+
+   It floats. That is what the action bar at the foot already does, for the reason its own
+   comment gives — a detached bar with square corners looks like a mistake — so the two now
+   frame the screen as a matched pair: same side margins, same stadium ends, same shadow,
+   light at the top and night at the foot. It is also what iOS 26 itself does. */
+@media (max-width: 760px) {
+  :root { --nav-h: 48px; --head-drop: 12px; }
+  html { scroll-padding-top: calc(var(--nav-h) + var(--head-drop) + env(safe-area-inset-top, 0px)); }
+  .site-head {
+    height: auto;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--head-drop)) clamp(12px, 3.4vw, 20px) 0;
+    pointer-events: none;
+  }
+  /* the frosting moves off the full-width element and onto the bar inside it */
+  .site-head.is-solid {
+    background: transparent; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .head-row {
+    width: 100%; height: var(--nav-h);
+    padding-inline: 20px 16px;
+    border: 1px solid transparent; border-radius: 999px;
+    transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease),
+                box-shadow 0.35s var(--ease), opacity 0.25s var(--ease),
+                transform 0.3s var(--ease), visibility 0s;
+  }
+  .site-head.is-solid .head-row {
+    pointer-events: auto;
+    background: oklch(0.978 0.004 85 / 0.9);
+    border-color: oklch(0.225 0.012 255 / 0.09);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.6), 0 12px 30px -18px oklch(0.14 0.016 255 / 0.5);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-head.is-solid .head-row {
+      background: oklch(0.978 0.004 85 / 0.82);
+      -webkit-backdrop-filter: blur(16px) saturate(1.3);
+      backdrop-filter: blur(16px) saturate(1.3);
+    }
+  }
+  /* On the way down it fades and lifts rather than sliding up and out: a slide would carry
+     a full-width coloured bar through the band Safari checks, and the strip behind the
+     clock would flash the bar's colour on every scroll. */
+  .site-head.is-tucked { transform: none; }
+  .site-head.is-tucked .head-row {
+    opacity: 0; transform: translateY(-6px); visibility: hidden;
+    transition: opacity 0.25s var(--ease), transform 0.3s var(--ease), visibility 0s linear 0.3s;
+  }
+  .site-head:focus-within .head-row { opacity: 1; transform: none; visibility: visible; }
+  .site-head.is-solid.on-night { background: transparent; box-shadow: none; }
+  .site-head.is-solid.on-night .head-row {
+    background: oklch(0.190 0.014 255 / 0.92);
+    border-color: oklch(0.965 0.006 85 / 0.12);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 12px 30px -18px oklch(0.08 0.016 255 / 0.8);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-head.is-solid.on-night .head-row { background: oklch(0.190 0.014 255 / 0.8); }
+  }
+  /* open: the bar gives up its ground and sits on the sheet */
+  .site-head.menu-open .head-row {
+    background: transparent; border-color: transparent; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .menu-sheet {
+    padding-top: calc(var(--nav-h) + var(--head-drop) + env(safe-area-inset-top, 0px) + 32px);
+  }
+}
+
+/* the phone bar: call, text, reserve, always within reach */
+.action-bar { display: none; }
+@media (max-width: 760px) {
+  /* A floating bar rather than one welded to the bottom edge: it reads as a layer over the
+     page instead of a chunk taken out of it, and it keeps clear of the home indicator and
+     of Safari's own floating address bar. The ends are rounded because a detached bar that
+     still has square corners looks like a mistake. It and the header above it are the two
+     rounded shapes on the site, and both earn it by not being part of the page. */
+  .action-bar {
+    display: grid;
+    grid-template-columns: 0.72fr 0.72fr 2fr;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    margin: 0 clamp(12px, 3.4vw, 20px) calc(clamp(10px, 2.6vw, 16px) + env(safe-area-inset-bottom, 0px));
+    background: var(--night);
+    border: 1px solid var(--night-rule);
+    border-radius: 999px;
+    /* clips the amber cell into the right-hand end of the pill */
+    overflow: hidden;
+    box-shadow: 0 14px 36px -16px oklch(0.14 0.016 255 / 0.66);
+    transition: transform 0.3s var(--ease);
+    font-family: var(--label);
+    font-size: var(--fs-ui);
+    font-weight: 500;
+  }
+  .action-bar a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    color: var(--on-night);
+    text-decoration: none;
+  }
+  /* far enough to clear its own bottom margin, or it parks half on screen */
+  .action-bar.is-away { transform: translateY(calc(100% + 28px)); }
+  .action-bar a + a { border-left: 1px solid var(--night-rule); }
+  .action-bar a.go { background: var(--window); color: var(--ink); border-left: 0; }
+  .action-bar a:active { background: var(--night-up); }
+  .action-bar a.go:active { background: var(--window-up); }
+  /* The clearance for the fixed bar belongs to the footer, not the body. On the body it
+     painted in the body's bone, so once the bar slid away at the end of the page it left
+     a 56px pale stripe below the night footer. */
+  footer { padding-bottom: calc(56px + 34px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  position: relative;
+  container-type: inline-size;
+  min-height: clamp(640px, 100svh, 1120px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--on-night);
+  background: var(--night);
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero-media { position: absolute; inset: 0; z-index: -2; }
+.hero-media img, .hero-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+.hero-media .h-dark, .hero-media video { opacity: 0; }
+.will-dusk .hero-media .h-dark { opacity: 1; }
+.will-dusk .hero-media .h-lit { opacity: 0; }
+/* phones get the same moment as a simple fade from dark to lit */
+.will-fade .hero-media .h-dark { opacity: 1; }
+.will-fade .hero-media .h-lit { opacity: 0; }
+@media (max-width: 760px) { .hero-media .h-dark { transition: opacity 1.5s var(--ease); } }
+.hero.is-playing video { opacity: 1; }
+.hero-media video { transition: opacity 0.7s var(--ease); }
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom,
+    oklch(0.14 0.016 255 / 0.56) 0%,
+    oklch(0.14 0.016 255 / 0.32) 16%,
+    oklch(0.14 0.016 255 / 0.16) 32%,
+    oklch(0.14 0.016 255 / 0) 50%,
+    oklch(0.14 0.016 255 / 0.58) 70%,
+    oklch(0.14 0.016 255 / 0.92) 100%);
+}
+/* The header carries the name too, directly above a 180px "THE". One of them has to go,
+   and it is the small one: the brand mark comes back the moment the header takes a ground
+   of its own. Guarded on .js, since without script .is-solid is never set. */
+.site-head .brand { transition: opacity 0.35s var(--ease); }
+.js .site-head:not(.is-solid) .brand { opacity: 0; visibility: hidden; }
+
+/* Casa Momo's hero, in the Xavier's own type and colour. Measured on the reference at
+   849x1049: the film fills the frame, the name is split across the diagonal — CASA at the
+   top left, MOMO at the bottom right, 106px, cream — and the bottom left carries a small
+   two-line slogan in the same cream with a solid cream button under it. The left block
+   sits a little clear of the floor (its button ends 44px up) while the wordmark runs to
+   within 4px of it. Both halves of the name are Newsreader here, not the expanded Archivo
+   the footer wordmark uses, and the cream is the Xavier's own amber at full brightness —
+   none of the reference's tokens or faces came across. */
+.word-a, .hero-mark {
+  /* margin-block only: a blanket `margin: 0` here would cancel the auto inline margins
+     set below and strand the word off its gutter */
+  margin-block: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(3rem, 12.6vw, 17rem);
+  line-height: 0.88;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+.word-a {
+  width: var(--col);
+  margin-inline: auto;
+  /* line-height 0.88 pulls the cap line above the box, so this clearance is what actually
+     keeps the T and the H off the top edge: measured, not guessed */
+  padding-top: clamp(20px, 2.4vw, 40px);
+}
+/* the floor of the hero: slogan and action on the left, the second half of the name on the
+   right, their baselines held apart by align-items: end */
+.hero-foot {
+  width: var(--col);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(20px, 3vw, 56px);
+  padding-bottom: clamp(6px, 0.9vw, 20px);
+}
+.hero-mark { text-align: right; }
+.hero-body {
+  max-width: 34ch;
+  /* lifts the slogan off the floor the way the reference does, instead of letting it hang
+     level with the wordmark's descenders */
+  padding-bottom: clamp(16px, 2.4vw, 46px);
+}
+/* --d3, not --d1: against a 181px wordmark this line is a standfirst, and at the old --d1
+   it was a second headline arguing with the first. It still has to be read over a bright
+   render, which is why it does not go smaller than this. */
+.hero h1 {
+  font-size: var(--d3);
+  letter-spacing: -0.02em;
+  line-height: 1.14;
+  margin: 0;
+}
+.hero h1 .lit { color: var(--window); }
+.hero-fact {
+  margin: clamp(10px, 1.1vw, 16px) 0 0;
+  font-family: var(--label);
+  font-size: var(--fs-ui);
+  line-height: 1.4;
+  color: var(--on-night);
+}
+.hero-fact b { font-weight: 500; color: var(--on-night); }
+/* each fact stays whole; a narrow screen breaks between them, never inside one */
+.hero-fact b, .hero-fact span { display: inline-block; }
+.hero-fact b::after { content: "\00a0\00b7\00a0"; color: var(--on-night-soft); font-weight: 400; }
+.word {
+  font-family: var(--label);
+  font-stretch: 125%;
+  font-weight: 500;
+  text-transform: uppercase;
+  white-space: nowrap;
+  letter-spacing: -0.015em;
+  font-size: calc((100cqw - var(--gutter) * 2) * 0.1335);
+  line-height: 0.92;
+  width: var(--col);
+  margin-inline: auto;
+}
+
+@media (max-width: 760px) {
+  .hero { min-height: calc(100svh - 56px); }
+  /* the film fills the frame on a phone too, so the night below it is scrim, not a ledge */
+  .hero-media img, .hero-media video { object-position: 46% 32%; height: 100%; }
+  .hero::before {
+    background: linear-gradient(to bottom,
+      oklch(0.14 0.016 255 / 0.52) 0%,
+      oklch(0.14 0.016 255 / 0.12) 18%,
+      oklch(0.14 0.016 255 / 0) 34%,
+      oklch(0.16 0.015 255 / 0.74) 66%,
+      oklch(0.16 0.015 255 / 0.94) 100%);
+  }
+  /* No room for the diagonal on a phone, so the two halves stack flush left instead and
+     both are cut to fit the column. 3.8 is the em width of XAVIER in Newsreader at this
+     tracking (measured: 3.735) plus slack, so the longer word lands just inside the gutter
+     and the shorter one sits under it. */
+  .word-a { display: none; }
+  /* with the top word gone the hero has one flex child left, and space-between parks a
+     lone child at the start — the whole block landed under the nav. Pin it to the floor. */
+  .hero { justify-content: flex-end; }
+  .hero-foot { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .hero-mark {
+    text-align: left;
+    white-space: nowrap;
+    font-size: calc((100cqw - var(--gutter) * 2) / 3.8);
+  }
+  /* "The" comes back as the mark's own first line rather than as a reordered .word-a, so
+     nothing in the flow is moved out of DOM order. Both halves are decorative; the heading
+     and the fact are what a screen reader reads here. */
+  .hero-mark::before { content: "The"; display: block; }
+  .hero-body { max-width: none; padding-bottom: clamp(12px, 3vw, 20px); }
+}
+
+section { padding-block: clamp(64px, 8vw, 128px); }
+
+
+figure { position: relative; }
+
+/* ---------- inside the suites: photographs first, a name and a few words under each ---------- */
+
+/* ---------- the statement, and the four numbers ----------
+   The hero's dusk carries straight on into this block, so they read as one chapter.
+   One sentence, set a step above every other heading, lighting up a word at a time on
+   scroll. This is the "lights come on" idea said in type instead of in a video, and it
+   is the one place on the page that scrub-animates: doing it twice would spend it. */
+.statement { background: var(--night); color: var(--on-night); }
+.say {
+  font-family: var(--display); font-weight: 400;
+  font-size: var(--d0); line-height: 1.04; letter-spacing: -0.03em;
+  max-width: 19ch; text-wrap: balance;
+  margin: 0;
+}
+@media (min-width: 900px) { .say { max-width: 15ch; } }
+.say .w { color: var(--on-night); opacity: 0.22; transition: opacity 0.4s var(--ease); }
+.say .w.lit { color: var(--window); }
+html:not(.js) .say .w, .say.is-in .w { opacity: 1; }
+
+.figures {
+  list-style: none; margin: clamp(48px, 7vw, 110px) 0 0; padding: 0;
+  display: grid; gap: clamp(26px, 3vw, 40px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--night-rule); padding-top: clamp(26px, 3vw, 44px);
+}
+@media (min-width: 760px) { .figures { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.figures li { display: grid; gap: 6px; align-content: start; }
+.figures b {
+  font-family: var(--display); font-weight: 400;
+  font-size: clamp(2rem, 1.2rem + 2.4vw, 3.4rem); line-height: 0.95;
+  letter-spacing: -0.04em; font-variant-numeric: lining-nums;
+}
+.figures i {
+  font-style: normal; font-family: var(--label); font-size: var(--fs-meta);
+  color: var(--on-night-soft); line-height: 1.35;
+}
+
+.inside-title { padding-bottom: clamp(28px, 3.6vw, 56px); }
+.ph { position: relative; overflow: hidden; background: var(--panel); }
+.ph img { width: 100%; object-fit: cover; }
+.fig-note { font-family: var(--label); font-size: var(--fs-meta); color: var(--ink-soft); line-height: 1.35; }
+.cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0.7em; padding-top: 12px; font-family: var(--label); font-size: var(--fs-label); line-height: 1.3; color: var(--ink-soft); }
+.cap b { font-family: var(--display); font-weight: 400; font-size: var(--d4); letter-spacing: -0.022em; line-height: 1.1; color: var(--ink); }
+.rm { display: grid; gap: clamp(20px, 3vw, 52px); margin-bottom: clamp(44px, 6vw, 104px); }
+.rm-a { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; }
+.rm-b { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+.rm-lg .ph img { height: min(78svh, 58vw); }
+.rm-sm .ph img { aspect-ratio: 4 / 5; }
+.rm-a .rm-lg .cap { padding-left: var(--gutter); }
+.rm-a .rm-sm { padding-right: var(--gutter); }
+.rm-b .rm-sm { padding-left: var(--gutter); }
+#kitchen .ph img { object-position: 60% 45%; }
+#second-room .ph img { object-position: 50% 72%; }
+#finishes .ph img { object-position: 50% 60%; }
+.rm-band { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 52px); align-items: end; }
+.rm-band .ph img { height: min(78svh, 50vw); object-position: 50% 62%; }
+.rm-band .cap { flex-direction: column; padding: 0 var(--gutter) 0 0; gap: 4px; }
+@media (max-width: 860px) {
+  /* One column, one width. Frames used to alternate full-bleed and 78%-wide-left-aligned,
+     which read as images that had failed to load; now every frame bleeds and every caption
+     sits in the gutter. `order: -1` is gone too: it put the Den on screen ahead of the
+     Bedroom while the markup said the opposite, so sighted and screen-reader order split. */
+  .rm-a, .rm-b { grid-template-columns: minmax(0, 1fr); }
+  #second-room .ph img { aspect-ratio: 8 / 7; }
+  .rm-lg .ph img, .rm-sm .ph img { height: auto; aspect-ratio: 5 / 5.6; }
+  .rm-a .rm-sm, .rm-b .rm-sm { width: 100%; padding-inline: 0; }
+  .rm-lg .cap, .rm-a .rm-lg .cap, .rm-sm .cap { padding-inline: var(--gutter); }
+  .rm-band { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rm-band .ph img { height: auto; aspect-ratio: 5 / 4; }
+  .rm-band .cap { flex-direction: row; padding: 12px var(--gutter) 0; gap: 2px 0.7em; }
+}
+
+/* ---------- building ---------- */
+
+.building-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 24px clamp(30px, 6vw, 96px);
+  align-items: end;
+}
+.building-head p { color: var(--ink-soft); text-wrap: pretty; }
+.building-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: clamp(8px, 1.2vw, 20px); margin-top: clamp(32px, 4.4vw, 68px); }
+.building-row figure { overflow: hidden; }
+.building-row img { width: 100%; height: min(72svh, 42vw); object-fit: cover; }
+.building-wide img { object-position: 62% 58%; }
+@media (max-width: 860px) {
+  .building-head { grid-template-columns: minmax(0, 1fr); }
+  /* stacked, the 8px column gutter became a sliver of bone between two full-bleed photos:
+     too big for a seam, too small for a gutter */
+  .building-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .building-row img { height: auto; aspect-ratio: 4 / 3; }
+  .lobby-fig img { object-position: 40% 50%; }
+  .building-wide img { object-position: 42% 60%; }
+}
+
+/* ---------- suite explorer ---------- */
+
+
+.suites-title { margin-bottom: clamp(16px, 2vw, 24px); }
+
+.fp { width: 100%; height: auto; max-height: min(66svh, 660px); display: block; }
+@media (min-width: 861px) { .fp { height: min(60svh, 560px); } }
+.fp .wall { fill: var(--ink); }
+.fp .fx, .fp .fx * { fill: none; stroke: oklch(0.56 0.012 255); stroke-width: 2.4; }
+.fp .win { fill: none; stroke: oklch(0.72 0.115 78); stroke-width: 9; }
+.fp .hl { fill: oklch(0.83 0.115 78 / 0.24); }
+.fp .bal { fill: oklch(0.56 0.012 255 / 0.07); }
+.fp .turn { fill: oklch(0.83 0.115 78 / 0.2); stroke: var(--window-deep); stroke-width: 2.4; stroke-dasharray: 9 7; }
+.fp .lb text { font-family: var(--label); font-size: 37px; font-weight: 500; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
+.fp .lb text.s { font-size: 29px; font-weight: 400; fill: var(--ink-soft); }
+@media (max-width: 620px) {
+  .fp .lb text { font-size: 44px; }
+  .fp .lb text.s { font-size: 36px; }
+}
+
+
+.suite-list { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.suite-list table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-family: var(--label); font-size: var(--fs-label); font-variant-numeric: tabular-nums lining-nums; }
+.suite-list th, .suite-list td { padding: 8px 0; border-top: 1px solid var(--rule); text-align: right; font-weight: 400; }
+.suite-list th:first-child { text-align: left; font-weight: 500; }
+.suite-list thead th { border-top: 0; padding-top: 0; font-size: var(--fs-meta); font-weight: 400; color: var(--ink-soft); }
+.suite-list tr.is-taken th, .suite-list tr.is-taken td { color: var(--ink-soft); }
+
+
+.every { margin-top: clamp(28px, 3.6vw, 52px); }
+.every-title { font-family: var(--label); font-size: var(--fs-label); font-weight: 500; letter-spacing: 0; line-height: 1.3; padding-bottom: 12px; border-bottom: 1px solid var(--ink); }
+.has { list-style: none; margin: 0; padding: 16px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px clamp(20px, 3vw, 48px); }
+@media (max-width: 980px) { .has { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+.has li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; }
+.has svg { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; overflow: visible; }
+.has b { display: block; font-family: var(--label); font-size: var(--fs-label); font-weight: 500; line-height: 1.25; color: var(--ink); }
+.has span { font-family: var(--label); font-size: var(--fs-meta); color: var(--ink-soft); line-height: 1.3; }
+
+/* ---------- truro ---------- */
+
+.truro { background: var(--panel); }
+.truro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 32px clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+.truro-copy { display: grid; gap: 24px; min-width: 0; }
+/* the list beside the map is longer than the map, so on wide screens the map stays in view
+   while the list scrolls past it */
+@media (min-width: 861px) { .truro-grid .map-wrap { position: sticky; top: 96px; } }
+.truro-copy .score { margin-top: clamp(16px, 2.4vw, 32px); }
+.score { display: flex; align-items: flex-end; gap: clamp(16px, 2vw, 24px); }
+.score b { font-family: var(--display); font-weight: 400; font-size: clamp(6rem, 4rem + 8vw, 12rem); letter-spacing: -0.05em; line-height: 0.76; }
+.score span { color: var(--ink-soft); max-width: 15em; text-wrap: balance; line-height: 1.32; font-size: var(--fs-ui); }
+.place-group h3 { font-family: var(--label); font-weight: 500; font-size: var(--fs-label); letter-spacing: 0; line-height: 1.3; padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
+.places { margin: 0; }
+.place { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding-block: 12px; border-bottom: 1px solid var(--rule); align-items: baseline; font-family: var(--label); font-size: var(--fs-ui); }
+.place dt { font-weight: 500; }
+.place-note { margin: 0; font-family: var(--label); font-size: var(--fs-meta); color: var(--ink-soft); }
+.place dd { margin: 0; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.map-wrap { display: grid; gap: 8px; min-width: 0; }
+.map-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 18px; }
+.map-link { font-family: var(--label); font-size: var(--fs-label); font-weight: 500; padding-block: 12px; text-decoration: underline; text-decoration-color: var(--ink-soft); text-decoration-thickness: 1px; transition: color 0.25s var(--ease); }
+.map-link:hover, .map-link:focus-visible { color: var(--window-deep); }
+/* The map, on Casa Momo's treatment (casamomo.at, the owner's reference).
+   Three things make that map read as part of the brand instead of as an embedded widget:
+
+   1. One hue. No green park, no blue water, no grey road. Every layer is a tint of the
+      site's own warm cream, so the map is a brand surface, not a cartographic legend.
+   2. Roads are LIGHTER than the ground, not darker. This is the inversion that does most
+      of the work: the street grid reads as light drawn on a solid field rather than as ink
+      on white, and the whole block holds together as one colour.
+   3. One accent, for you-are-here only. Everything else recedes.
+
+   Measured on the reference 6 December 2026: ground rgb(255,240,202) (about
+   oklch(0.955 0.065 95)), roads near-white above it, parks and blocks a khaki a step DARKER
+   than the ground, and a single terracotta dot with a terracotta label plate for the
+   property.
+
+   The ground is --panel, the Truro section's own background, and that is the whole point.
+   The first pass used --cream (oklch 0.955 0.050 86) on the reasoning that it matched the
+   reference's cream by measurement. It did — and it was still wrong, because what makes
+   Casa Momo's map read as part of the page is not that it is cream, it is that it is THE
+   PAGE'S COLOUR. Their site is that cream throughout, so the map has no edges and no
+   material of its own. Dropping a warm cream block (chroma 0.050) onto Xavier's neutral
+   panel band (chroma 0.006) at the same lightness did the opposite: same tone, eight times
+   the chroma, so it read as a swatch laid on the page.
+
+   So the ground is the section, and every layer below is the reference's measured delta in
+   lightness re-struck in the page's own near-neutral warmth (hue 85, chroma under 0.01):
+   roads about +0.03 L above the ground, parks and blocks about -0.04 below it. The lit
+   amber on The Xavier's own label and pin is then the only chroma anywhere on the map,
+   which is what the reference does too. */
+.map { width: 100%; height: auto; display: block; background: var(--panel); }
+.map path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+/* Stroke weights are set from the reference, not by eye. Rasterising both maps and counting
+   pixels by luminance: Casa Momo's ground sits at lum 240 and 26.8% of its map is LIGHTER
+   than the ground (the road grid), 17.8% darker (blocks and parks). At the first pass Xavier
+   matched the ground exactly and the darker share closely, but only 11.5% of it was road, so
+   it read as an empty field. These widths close that gap; the geometry is unchanged. */
+/* parks and blocks: a step darker than the ground, and no longer green */
+.map .m-park { fill: oklch(0.916 0.010 85); stroke: none; }
+/* the Salmon and the Mur-equivalent: a pale ribbon, not a blue one */
+.map .m-water { stroke: oklch(0.971 0.007 85); stroke-width: 6; }
+.map .m-minor { stroke: oklch(0.980 0.006 85); stroke-width: 3.6; }
+.map .m-major { stroke: oklch(0.994 0.004 85); stroke-width: 7; }
+.map .m-rail { stroke: oklch(0.876 0.010 85); stroke-width: 1.8; stroke-dasharray: 7 5; }
+.map .m-pin { fill: var(--ink-soft); }
+/* the thick round-joined halo is the reference's label plate, done without measuring text:
+   near-white on the cream ground, so each name sits on its own soft tablet */
+.map .m-l { fill: var(--ink); font-family: var(--label); font-size: 19px; font-weight: 500; paint-order: stroke; stroke: oklch(0.994 0.004 85); stroke-width: 13px; stroke-linejoin: round; }
+/* the one accent on the map: The Xavier's own plate, in the lit-window amber */
+.map .m-lh { font-weight: 600; font-size: 21px; stroke: var(--window-up); }
+.map .m-t { font-size: 16px; font-weight: 400; fill: var(--ink-soft); }
+.map .m-home { fill: var(--window-deep); stroke: oklch(0.994 0.004 85); stroke-width: 3.5; }
+/* the reference has no halo behind its pin, and on a cream ground an amber one only muddies */
+.map .m-home-halo { display: none; }
+@media (max-width: 620px) {
+  .map .m-lh { font-size: 30px; }
+  .map .m-l { font-size: 30px; }
+  .map .m-t { font-size: 28px; transform: translateY(13px); }
+  .map .m-l[text-anchor="middle"]:not(.m-lh):not(.m-t) { transform: translateY(-14px); }
+  .map .m-t[text-anchor="middle"] { transform: translateY(-1px); }
+}
+@media (max-width: 860px) {
+  .truro-grid { grid-template-columns: minmax(0, 1fr); }
+  /* Its own band now, so it bleeds like the other brand surfaces.
+
+     The bleed goes on the figure, not on the <svg>. `.map-wrap` is a `.open` element, and
+     the reveal animation leaves `clip-path: inset(0)` on it for good — which clips to the
+     figure's own box, so a map widened inside it was laid out at full width (the box really
+     did measure 0..375) and then painted back to the content column. Nothing in the DOM
+     said so; only the pixels did.
+
+     Widened by exactly one gutter each side rather than the usual `calc(50% - 50vw)`:
+     .wrap is `width: calc(100% - 2 * var(--gutter))` centred, so one negative gutter per
+     side lands on the viewport edge with no `vw` involved, and `vw` counts the scrollbar.
+     The width has to be stated as well — negative margins slide an element sideways but
+     never stretch one that has a width.
+
+     The caption keeps its own gutter so the attribution and the directions link stay in the
+     reading column with everything else. */
+  .map-wrap { width: calc(100% + 2 * var(--gutter)); max-width: none;
+              margin-inline: calc(-1 * var(--gutter)); }
+  .map-foot { padding-inline: var(--gutter); }
+  }
+
+/* ---------- form ---------- */
+
+.enquire { background: var(--night); color: var(--on-night); padding-bottom: clamp(56px, 6vw, 96px); }
+.enq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "side form" "call form";
+  gap: 0 clamp(36px, 6vw, 96px);
+}
+.enq-side { grid-area: side; }
+.enq-form { grid-area: form; }
+.enq-call { grid-area: call; align-self: end; padding-top: 32px; }
+/* on smaller screens the form comes straight after the heading, and the phone number follows it */
+@media (max-width: 940px) {
+  .enq-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "side" "form" "call"; }
+  .enq-form { margin-top: 24px; }
+}
+.enq-side > p { color: var(--on-night-soft); margin-top: 16px; max-width: 30em; }
+.enq-call .big { font-family: var(--display); font-size: var(--d2); letter-spacing: -0.028em; line-height: 1.05; font-variant-numeric: lining-nums; }
+.contact-links { display: flex; gap: 12px; margin-top: 16px; }
+.contact-links .btn { min-width: 112px; padding: 12px 24px; }
+
+form, .form-done { background: var(--bone); color: var(--ink); padding: clamp(22px, 3.2vw, 44px); }
+form[hidden], .form-done[hidden] { display: none; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); }
+@media (max-width: 560px) { .pair { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin-bottom: clamp(16px, 1.8vw, 20px); }
+.field label, .group > span { font-family: var(--label); font-size: var(--fs-label); font-weight: 500; color: var(--ink); }
+.field input, .field select, .field textarea {
+  font-family: var(--body);
+  font-size: var(--fs-ui);
+  padding: 12px;
+  min-height: 48px;
+  border: 1px solid oklch(0.62 0.010 85);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.25s var(--ease);
+}
+.field select {
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2323262c' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  cursor: pointer;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ink); }
+.field textarea { resize: vertical; min-height: 88px; }
+.field input:hover, .field select:hover, .field textarea:hover { border-color: var(--ink-soft); }
+.field [aria-invalid="true"] { border-color: var(--window-deep); box-shadow: inset 0 0 0 1px var(--window-deep); }
+.form-more { margin-bottom: clamp(16px, 1.8vw, 20px); }
+.form-more summary { font-family: var(--label); font-size: var(--fs-label); font-weight: 500; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; transition: color 0.25s var(--ease); }
+.form-more summary::-webkit-details-marker { display: none; }
+.form-more summary::before { content: "+"; font-size: var(--fs-ui); font-weight: 400; line-height: 1; }
+.form-more[open] summary::before { content: "\2212"; }
+.form-more summary:hover { color: var(--window-deep); }
+.form-more[open] summary { margin-bottom: 12px; }
+.group { margin-bottom: clamp(16px, 1.8vw, 20px); }
+.checks { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 8px; }
+.check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.check input { width: 24px; height: 24px; accent-color: var(--ink); margin: 0; flex: none; }
+.check label { font-family: var(--body); font-size: var(--fs-ui); color: var(--ink); }
+form button { width: 100%; }
+.fineprint { margin-top: 16px; font-size: var(--fs-label); line-height: 1.4; color: var(--ink-soft); }
+.form-msg { margin-top: 16px; font-family: var(--label); font-size: var(--fs-label); padding: 12px 16px; background: var(--panel); border-top: 1px solid var(--window-deep); }
+.form-msg[hidden] { display: none; }
+.form-done { display: grid; gap: 16px; }
+.form-done h3 { outline: none; }
+.form-done p { color: var(--ink-soft); }
+
+/* ---------- footer ---------- */
+
+footer { background: var(--night); color: var(--on-night-soft); container-type: inline-size; overflow: hidden; }
+footer > .wrap { border-top: 1px solid var(--night-rule); padding-top: clamp(30px, 3.4vw, 48px); }
+.foot-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px clamp(28px, 5vw, 72px); flex-wrap: wrap; }
+.foot-addr { color: var(--on-night); font-family: var(--display); font-size: var(--d4); letter-spacing: -0.02em; line-height: 1.15; }
+.foot-contact { display: flex; flex-wrap: wrap; gap: 4px 28px; font-family: var(--label); font-size: var(--fs-label); }
+.foot-contact a { color: var(--on-night); padding-block: 12px; text-decoration: underline; text-decoration-color: var(--night-rule); transition: text-decoration-color 0.25s var(--ease); }
+.foot-contact a:hover, .foot-contact a:focus-visible { text-decoration-color: var(--on-night); }
+.legal { margin-top: clamp(16px, 1.8vw, 24px); font-size: var(--fs-meta); line-height: 1.45; }
+.legal p { max-width: 74em; }
+.legal p + p { margin-top: 4px; }
+footer .word { color: var(--on-night); margin-top: clamp(24px, 2.6vw, 40px); padding-bottom: clamp(16px, 1.8vw, 24px); }
+
+/* ---------- reveal ---------- */
+
+html.js .rise { opacity: 0; transform: translateY(14px); }
+html.js .open { clip-path: inset(4% 3% 4% 3%); }
+html.js .rise.is-in { opacity: 1; transform: none; }
+html.js .open.is-in { clip-path: inset(0 0 0 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  html.js .rise { opacity: 1; transform: none; }
+  html.js .open { clip-path: none; }
+}
+
+/* links to the printable floor plan sheets (site/plans/*.pdf) */
+.suite-list th a, .fig-note .plan-pdf, .tc-note .plan-pdf {
+  color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  text-decoration-color: var(--rule); transition: text-decoration-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+.suite-list th a:hover, .fig-note .plan-pdf:hover, .tc-note .plan-pdf:hover { color: var(--ink); text-decoration-color: var(--ink-soft); }
+.suite-list th a:focus-visible, .fig-note .plan-pdf:focus-visible, .tc-note .plan-pdf:focus-visible { outline: 2px solid var(--window-deep); outline-offset: 2px; border-radius: 2px; }
+.fig-note .plan-pdf, .tc-note .plan-pdf { white-space: nowrap; margin-left: 4px; }
+/* the table is already a column of links; these underlines drop to the rule colour so
+   the suite numbers read as numbers first and links second */
+.suite-list th a { text-decoration-color: var(--rule); }
+.suite-list tr.is-taken th a { text-decoration: none; pointer-events: none; }
+/* small text links still get a 44px tap area; the negative margin keeps the line height */
+.fig-note .plan-pdf, .tc-note .plan-pdf, .fineprint a { display: inline-block; padding: 15px 10px 15px 0; margin: -15px -10px -15px 0; }
+/* a suite number is three characters wide, so the hit area has to be padded on both sides
+   to clear 44px; the negative margins keep the column flush left */
+.suite-list th a { display: inline-block; padding: 15px 12px; margin: -15px -12px; }
+/* The whole suite line is the link to its cut sheet: it tints under the cursor and a click
+   anywhere on it opens the sheet (motion.js). The ends of each line get a little padding so
+   the tint never runs right up against a number; the header is padded the same so the
+   columns stay true. */
+.suite-list th:first-child { padding-left: 10px; }
+.suite-list th:last-child, .suite-list td:last-child { padding-right: 10px; }
+.suite-list tbody th, .suite-list tbody td { transition: background-color 0.2s var(--ease); }
+.suite-list tbody tr:not(.is-taken) { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  .suite-list tbody tr:not(.is-taken):hover > * { background: oklch(0.915 0.012 85); }
+  .suite-list tbody tr:not(.is-taken):hover th a { color: var(--ink); text-decoration-color: var(--ink); }
+}
+.fineprint a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+.fineprint a:hover { color: var(--ink); text-decoration-color: var(--ink-soft); }
+
+/* spam trap: hidden from people and screen readers, bots fill it in */
+.hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.hp input { width: 0; height: 0; padding: 0; border: 0; }
+
+/* ---------- questions: card carousel ----------
+   The card at the track's left stop is active: it lifts to paper and opens its answer.
+   Everything else stays a question only, so the section reads as eleven lines, not eleven
+   paragraphs. Arrows, swipe, keys and a click all just bring a card to that stop. */
+#questions { overflow: hidden; }
+.qa-head { display: flex; justify-content: space-between; align-items: start; gap: clamp(20px, 4vw, 56px); flex-wrap: wrap; }
+.qa-aside { max-width: 36ch; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+.qa-aside p { margin: 0; font-family: var(--label); font-size: var(--fs-label); line-height: 1.6; color: var(--ink-soft); }
+.qa-arrows { display: flex; gap: 8px; }
+.qa-btn { width: 44px; height: 44px; border: 1px solid var(--rule); border-radius: 50%; background: none; color: var(--ink); font-size: 0.95rem; line-height: 1; cursor: pointer; transition: background 0.3s var(--ease), border-color 0.3s var(--ease); }
+.qa-btn:hover { background: var(--panel); border-color: var(--ink); }
+.qa-btn:focus-visible { outline: 2px solid var(--window-deep); outline-offset: 2px; }
+
+.qa-track {
+  --qa-w: clamp(15rem, 22vw, 19.5rem);
+  display: flex; gap: clamp(12px, 1.4vw, 20px); align-items: stretch;
+  margin-top: clamp(24px, 3vw, 44px); padding: 6px var(--gutter) 30px;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.qa-track::-webkit-scrollbar { display: none; }
+.qa-track:focus-visible { outline: 2px solid var(--window-deep); outline-offset: -4px; }
+
+.qa-card {
+  flex: 0 0 var(--qa-w); scroll-snap-align: start; cursor: pointer; min-width: 0; height: 23rem;
+  background: var(--panel); color: var(--ink); border: 1px solid transparent;
+  transition: background 0.45s var(--ease), border-color 0.45s var(--ease);
+}
+.qa-pad { min-height: 100%; padding: clamp(20px, 2vw, 30px); display: flex; flex-direction: column; }
+.qa-spacer { flex: 1 1 auto; }                      /* the question sits on the floor of the card */
+.qa-card h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: var(--d5); letter-spacing: -0.018em; line-height: 1.2; color: var(--ink); }
+.qa-answrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.5s var(--ease); }
+.qa-ans { overflow: hidden; min-height: 0; opacity: 1; transition: opacity 0.35s var(--ease); }
+/* closed until script picks the active card; without script every answer stays readable */
+.js .qa-card:not(.is-active) .qa-answrap { grid-template-rows: 0fr; }
+.js .qa-card:not(.is-active) .qa-ans { opacity: 0; }
+.qa-ans p { margin: 14px 0 0; font-family: var(--label); font-size: var(--fs-label); line-height: 1.6; color: var(--ink-soft); }
+.qa-card.is-active { background: var(--paper); border-color: var(--rule); cursor: default; }
+.qa-card.is-active .qa-answrap { grid-template-rows: 1fr; }
+.qa-card.is-active .qa-ans { opacity: 1; transition-delay: 0.12s; }
+.qa-card:not(.is-active):hover { background: oklch(0.930 0.007 85); }
+@media (max-width: 700px) {
+  .qa-track { --qa-w: min(78vw, 17rem); }
+  /* A floor, not a fixed height. The track stretches every card to match the tallest, and
+     the tallest is whichever answer happens to be open — so with cards left to size
+     themselves the whole row, and everything under it, grew and shrank by 35px as you
+     swiped from a long answer to a short one. 16rem clears the longest answer measured at
+     this width (239px, "Which suites have outdoor space?") with room to spare, and because
+     it is a floor rather than a ceiling a longer answer added later grows the card instead
+     of being cut off. The spacer stays, as it does on desktop: it sits the question on the
+     floor of the card and the answer lifts it as it opens. */
+  .qa-card { height: auto; min-height: 16rem; }
+}
+@media (prefers-reduced-motion: reduce) { .qa-card, .qa-answrap, .qa-ans { transition: none; } .qa-track { scroll-behavior: auto; } }
+
+/* ---------- suites: a disclosure accordion in two forms ----------
+   Ported from The Fleming, then taken further. The four layouts are ONE pattern wearing two
+   shapes, and the shape follows the input device, not the screen size alone:
+
+     - the base, everywhere: a vertical stack. Four full-width bars; tap one and it slides
+       open downward. This is what a phone and a touch tablet get.
+     - from 900px WITH a real pointer: the same thing turned ninety degrees. Four thin
+       spines side by side; hover one and it slides open sideways.
+
+   Both open the whole layout at once — plan, price, description, every suite, and the
+   booking button. There is no second toggle inside an open card: the slide IS the
+   disclosure. The swipe carousel these replaced, with its dots and arrows, is gone; so is
+   the separate `#layouts` drawer that every card used to link down to. */
+.sec-intro { margin: 14px 0 0; max-width: 52ch; font-size: var(--fs-ui); line-height: 1.6; color: var(--ink-soft); }
+
+.types-grid {
+  width: var(--col); margin-inline: auto;
+  margin-top: clamp(28px, 3.4vw, 48px);
+  border-top: 1px solid var(--rule);
+}
+
+/* The card is the disclosure: `auto 0fr` -> `auto 1fr` across the spine and the body, the
+   same mechanism the Questions cards use, so every disclosure on this page behaves alike.
+   The body carries the `overflow: hidden` that makes the row collapse. */
+.type-card {
+  position: relative;
+  display: grid; grid-template-rows: auto 1fr;
+  border-bottom: 1px solid var(--rule);
+  transition: grid-template-rows 0.55s var(--ease), background 0.45s var(--ease);
+}
+/* collapsed only when script is there to open it again */
+.js .type-card:not(.is-open) { grid-template-rows: auto 0fr; }
+/* The open bar gets a ground, and the ground runs the full width of the screen while the
+   text stays on the page gutter. Tinting only the column put the type hard against the
+   edge of its own panel, with no padding anywhere — and padding it instead would have
+   indented the bar away from "Suites" and the paragraph above it, which is the alignment
+   the whole section is built on. Bleeding the surface and leaving the text alone is the
+   same move the hero and the footer make. */
+.type-card.is-open::after {
+  content: "";
+  position: absolute; z-index: -1;
+  top: 0; bottom: 0;
+  left: calc(50% - 50vw); right: calc(50% - 50vw);
+  background: var(--panel);
+}
+.tc-inner { overflow: hidden; min-height: 0; }
+
+/* The spine is the control. One button, both shapes: a full-width bar here, a vertical
+   rail in the accordion below. It is a real <button>, which is what makes the whole
+   section reachable by keyboard in either shape. */
+.tc-spine {
+  display: flex; align-items: center; gap: clamp(12px, 3vw, 24px);
+  width: 100%; appearance: none; background: none; border: 0;
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  padding: clamp(20px, 4.4vw, 30px) 0;
+}
+.tc-spine-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.tc-spine-name {
+  font-family: var(--display); font-weight: 400;
+  font-size: var(--d4); line-height: 1.05; letter-spacing: -0.018em;
+}
+.tc-spine-count {
+  font-family: var(--label); font-size: var(--fs-meta); font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft);
+  font-variant-numeric: lining-nums;
+}
+.tc-spine-price {
+  flex: none;
+  font-family: var(--display); font-size: var(--d5); font-weight: 400;
+  letter-spacing: -0.018em; white-space: nowrap; color: var(--ink);
+  font-variant-numeric: lining-nums;
+}
+.tc-spine-caret {
+  flex: none; width: 10px; height: 10px;
+  border-right: 1.5px solid var(--ink-soft); border-bottom: 1.5px solid var(--ink-soft);
+  transform: rotate(45deg) translate(-3px, -3px);
+  transition: transform 0.4s var(--ease), border-color 0.3s var(--ease);
+}
+.type-card.is-open .tc-spine-caret { transform: rotate(225deg) translate(-3px, -3px); border-color: var(--ink); }
+.tc-spine:focus-visible { outline: 2px solid var(--window-deep); outline-offset: -4px; }
+
+/* the card's picture is the floor plan: the one thing that actually shows the layout */
+.tc-media { margin: 0; display: flex; flex-direction: column; }
+/* The plate the drawing sits on. It is paper because that is what a plan is drawn on, and
+   it holds nothing else: the figures used to sit inside it, which made a box inside a box
+   inside the open card's band. */
+.tc-plan {
+  position: relative;
+  background: var(--paper);
+  display: grid; place-items: center;
+  padding: clamp(20px, 4.4vw, 34px) clamp(18px, 3.6vw, 34px);
+  transition: background 0.4s var(--ease);
+}
+/* Each plan keeps its own proportions. They are not alike — the two bedroom is drawn
+   portrait (1390x1519) while the barrier-free is landscape (1143x888) — so the 4:3 box
+   that used to be forced on all four left the tall one stranded in white space with its
+   line work shrunk to fit. The cap is on height, so no single plan can run away with the
+   card. */
+.tc-plan .fp { width: 100%; height: auto; aspect-ratio: auto; max-height: min(58svh, 480px); }
+
+/* The figures: value over label, on a hairline, the way the suite table below sets its own
+   columns. They were outlined pills before, which read as three disabled buttons sitting on
+   the drawing. Nothing here needs a border — the rule and the baseline do the work. */
+.tc-chips {
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: 10px clamp(18px, 5vw, 44px);
+  margin: clamp(14px, 3vw, 20px) 0 0; padding: 14px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+/* three items spread edge to edge read as a spec row; two or four would not, so the last
+   one is pulled back to the left rather than stranded in the middle */
+.tc-chips li:last-child { text-align: right; }
+.tc-chips li:last-child i { margin-left: auto; }
+.tc-chips li { display: grid; gap: 3px; }
+.tc-chips b {
+  font-family: var(--display); font-weight: 400; font-size: var(--d5);
+  letter-spacing: -0.018em; line-height: 1; color: var(--ink);
+  font-variant-numeric: lining-nums;
+}
+.tc-chips i {
+  font-style: normal; font-family: var(--label); font-size: var(--fs-meta);
+  font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-soft); white-space: nowrap;
+}
+.tc-note {
+  font-family: var(--label); font-size: var(--fs-meta); color: var(--ink-soft);
+  line-height: 1.4; padding: 12px 0 0;
+}
+
+.tc-panel { display: flex; flex-direction: column; gap: 14px; padding: clamp(16px, 3.4vw, 24px) 0 clamp(26px, 6vw, 36px); }
+.tc-head {
+  position: absolute; width: 1px; height: 1px;
+  margin: -1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.tc-head h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: var(--d4); letter-spacing: -0.018em; line-height: 1.1; }
+/* the price is the fact they came for, so it is set in the display face, not the label face */
+.tc-price { margin: 0; font-family: var(--display); font-size: var(--d5); font-weight: 400; letter-spacing: -0.018em; white-space: nowrap; color: var(--ink); }
+.tc-price small { font-family: var(--label); font-size: var(--fs-meta); color: var(--ink-soft); font-weight: 400; letter-spacing: 0; }
+.tc-desc { margin: 0; font-family: var(--label); font-size: var(--fs-label); line-height: 1.55; color: var(--ink-soft); }
+
+/* The suite list has no toggle of its own in either shape, so these two wrappers are now
+   just passthroughs. They are kept because the markup and the JS both still name them. */
+.tc-morewrap { display: block; }
+.tc-more { opacity: 1; visibility: visible; }
+.tc-more .suite-list { margin-top: 12px; }
+.tc-more .btn { display: block; margin-top: 16px; text-align: center; }
+
+/* The stacked bars are quiet until touched; on a phone the open one is the only one with a
+   ground, which is what tells you where you are in the list. */
+@media (hover: hover) and (pointer: fine) {
+  .tc-spine:hover { background: oklch(0.945 0.006 85); }
+  .tc-spine:hover .tc-spine-caret { border-color: var(--ink); }
+}
+
+/* ------------------------------------------------------------------------------------
+   The second shape. From 900px with a real pointer the stack turns on its side: four thin
+   spines, and the one you click slides open while the other three give up their width.
+   It stays open until another is clicked, so moving the mouse never changes what you are
+   reading. Gated on (hover: hover) as well as width, because a touch tablet at 1024px has
+   nothing to hover with and keeps the stack.
+
+   `--open` is a registered custom property, so the whole state rides one interpolated
+   number — the card's flex-grow, the spine fading out, the panel fading in — instead of
+   three sets of selectors having to agree with each other on timing. Without @property
+   support it switches discretely: the accordion still works, it just does not slide.
+   ------------------------------------------------------------------------------------ */
+@property --open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .types-grid {
+    --tgap: clamp(8px, 0.8vw, 14px);
+    display: flex; flex-wrap: nowrap; gap: var(--tgap);
+    align-items: stretch;
+    height: clamp(500px, 60vh, 660px);
+    border-top: 0;
+    /* the row is the ruler the open width is measured against, below */
+    container-type: inline-size;
+  }
+
+  .type-card {
+    --open: 0;
+    display: block;
+    flex: 1 1 0; min-width: 0; height: 100%;
+    flex-grow: calc(1 + 5 * var(--open));
+    background: var(--panel); border: 0; overflow: hidden;
+    transition: --open 0.62s var(--ease), background 0.4s var(--ease);
+  }
+  /* Open is the card that was clicked (motion.js sets .is-open, and opens the first on
+     load so the section never greets anyone as four blank columns). Without script the
+     first simply stands open. */
+  .type-card.is-open, html:not(.js) .type-card:first-child { --open: 1; }
+  .type-card.is-open { background: var(--panel); }
+  /* a closed rail is a button: it says so under the cursor */
+  .type-card:not(.is-open) { cursor: pointer; }
+  .type-card:not(.is-open):hover { background: oklch(0.935 0.007 85); }
+
+  /* The content is laid out at the open width and revealed by the card's own clipping, so
+     nothing reflows while the card slides — a plan and three lines of type rewrapping
+     through 600px of travel is the thing that makes these look cheap.
+     Opacity, not visibility: a collapsed card has to stay tabbable, because focus is the
+     only way a keyboard can open one. */
+  .tc-inner {
+    display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: stretch;
+    width: calc((100cqw - 3 * var(--tgap)) * 0.6667 - 4px);
+    height: 100%; min-height: 0; overflow: visible;
+    opacity: calc((var(--open) - 0.4) * 2.5);
+  }
+  /* Plan and text side by side, never stacked: stacked, the plan's 4:3 would run 610px
+     tall inside a 540px card and shove the table off the bottom. */
+  /* the column under the plan ends on the same bottom padding as the panel beside it */
+  .tc-media { min-height: 0; padding-bottom: clamp(18px, 1.8vw, 26px); }
+  .tc-plan {
+    flex: 1 1 auto; min-height: 0;
+    padding: clamp(14px, 1.8vw, 30px);
+  }
+  /* the plan takes the column's leftover height here, so the base cap would fight it */
+  .tc-plan .fp { height: 100%; max-height: none; }
+  /* in flow under the drawing, not laid over its bottom edge, and sharing the note's
+     side padding so the figures line up with the caption beneath them */
+  /* inset like the suite table's rules beside it, so the hairline starts where the type does */
+  .tc-chips {
+    gap: 6px clamp(14px, 1.6vw, 28px);
+    margin: clamp(14px, 1.4vw, 20px) clamp(18px, 1.8vw, 26px) 0;
+    padding: 12px 0 0;
+    flex: none;
+  }
+  .tc-chips b { font-size: clamp(1.05rem, 1.3vw, 1.35rem); }
+  .tc-note { flex: none; padding: 8px clamp(18px, 1.8vw, 26px) 0; }
+  .tc-panel {
+    min-height: 0; height: 100%; overflow: hidden;
+    padding: clamp(14px, 1.6vw, 22px) clamp(18px, 1.8vw, 26px) clamp(18px, 1.8vw, 26px);
+  }
+
+  /* the rail: the card's collapsed face, laid over it and faded out as it opens */
+  .tc-spine {
+    position: absolute; inset: 0; z-index: 1;
+    display: flex; flex-direction: column;
+    align-items: flex-start; justify-content: space-between;
+    padding: clamp(18px, 1.8vw, 28px) clamp(16px, 1.5vw, 24px);
+    gap: 0;
+    /* the open card's rail must not swallow clicks meant for its links; a closed card's
+       rail is what you click to open it */
+    pointer-events: none;
+    opacity: calc(1 - var(--open) * 2.6);
+  }
+  .type-card:not(.is-open) .tc-spine { pointer-events: auto; }
+  .tc-spine:hover { background: none; }
+  /* the rail is a rail, not a heading, so the panel says the name and the price here */
+  .tc-head {
+    position: static; width: auto; height: auto;
+    margin: 0; overflow: visible; clip-path: none; white-space: normal;
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 4px 16px; flex-wrap: wrap;
+  }
+  .type-card.is-open::after { display: none; }
+  .tc-spine-text { display: contents; }
+  .tc-spine-count { order: -1; }
+  .tc-spine-price, .tc-spine-caret { display: none; }
+  .tc-spine-count, .tc-spine-name {
+    writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;
+  }
+  .tc-spine-name { font-size: clamp(1.4rem, 2.1vw, 2.2rem); line-height: 1; }
+
+  /* The Den's 17 rows will not fit a fixed-height card at a 44px tap target, so the list
+     is the thing that scrolls and "Book a viewing" stays pinned under it. The wheel over
+     it is handled by motion.js, which hands the page back to Lenis at either end. */
+  .tc-morewrap { display: flex; flex: 1 1 auto; min-height: 0; }
+  .tc-more { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  .tc-more .suite-list { margin-top: 0; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  .tc-more .btn { flex: none; margin-top: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .type-card, .tc-spine-caret, .tc-plan { transition: none; }
+}
