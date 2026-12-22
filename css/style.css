@@ -1,4 +1,4 @@
-/* The Xavier. 5 & 7 Charles Street, Truro, Nova Scotia
+/* The Xavier. 7 Charles Street, Truro, Nova Scotia
    Palette scene: dusk on Charles Street at the end of October. White walls and pale oak
    inside, a blue evening outside, and the windows coming on one at a time.
    The lit window is the only accent. Everything else stays quiet. */
@@ -21,6 +21,7 @@
   --cream:     oklch(0.955 0.050 86);  /* the hero wordmark: the lit window at full brightness */
 
   --display: "Newsreader", Georgia, "Times New Roman", serif;
+  --script:  "Pinyon Script", "Snell Roundhand", cursive;  /* the hero name only */
   --body: "Newsreader", Georgia, "Times New Roman", serif;
   --label: "Archivo", "Helvetica Neue", Arial, sans-serif;
 
@@ -512,26 +513,23 @@ html:not(.js) .head-menu { display: none !important; }
    top left, MOMO at the bottom right, 106px, cream — and the bottom left carries a small
    two-line slogan in the same cream with a solid cream button under it. The left block
    sits a little clear of the floor (its button ends 44px up) while the wordmark runs to
-   within 4px of it. Both halves of the name are Newsreader here, not the expanded Archivo
-   the footer wordmark uses, and the cream is the Xavier's own amber at full brightness —
+   within 4px of it. Both halves of the name are Pinyon Script (AFO asked for a cursive name,
+   21 December 2026), not the expanded Archivo the footer wordmark uses, and the cream is the Xavier's own amber at full brightness —
    none of the reference's tokens or faces came across. */
 .word-a, .hero-mark {
   /* margin-block only: a blanket `margin: 0` here would cancel the auto inline margins
      set below and strand the word off its gutter */
   margin-block: 0;
-  font-family: var(--display);
+  font-family: var(--script);
   font-weight: 400;
-  font-size: clamp(3rem, 12.6vw, 17rem);
-  line-height: 0.88;
-  letter-spacing: -0.012em;
-  text-transform: uppercase;
+  font-size: clamp(3rem, 14vw, 19rem);
+  line-height: 1;
   color: var(--cream);
 }
 .word-a {
   width: var(--col);
   margin-inline: auto;
-  /* line-height 0.88 pulls the cap line above the box, so this clearance is what actually
-     keeps the T and the H off the top edge: measured, not guessed */
+  /* keeps the top of the T and the h off the top edge */
   padding-top: clamp(20px, 2.4vw, 40px);
 }
 /* the floor of the hero: slogan and action on the left, the second half of the name on the
@@ -599,9 +597,8 @@ html:not(.js) .head-menu { display: none !important; }
       oklch(0.16 0.015 255 / 0.94) 100%);
   }
   /* No room for the diagonal on a phone, so the two halves stack flush left instead and
-     both are cut to fit the column. 3.8 is the em width of XAVIER in Newsreader at this
-     tracking (measured: 3.735) plus slack, so the longer word lands just inside the gutter
-     and the shorter one sits under it. */
+     both are cut to fit the column. 2.75 is the em width of Xavier in Pinyon Script plus
+     slack, so the longer word lands just inside the gutter. */
   .word-a { display: none; }
   /* with the top word gone the hero has one flex child left, and space-between parks a
      lone child at the start — the whole block landed under the nav. Pin it to the floor. */
@@ -610,13 +607,14 @@ html:not(.js) .head-menu { display: none !important; }
   .hero-mark {
     text-align: left;
     white-space: nowrap;
-    font-size: calc((100cqw - var(--gutter) * 2) / 3.8);
+    font-size: calc((100cqw - var(--gutter) * 2) / 2.75);
+    line-height: 0.86;
   }
   /* "The" comes back as the mark's own first line rather than as a reordered .word-a, so
      nothing in the flow is moved out of DOM order. Both halves are decorative; the heading
      and the fact are what a screen reader reads here. */
   .hero-mark::before { content: "The"; display: block; }
-  .hero-body { max-width: none; padding-bottom: clamp(12px, 3vw, 20px); }
+  .hero-body { max-width: none; padding-bottom: clamp(22px, 7vw, 36px); }
 }
 
 section { padding-block: clamp(64px, 8vw, 128px); }

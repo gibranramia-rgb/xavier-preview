@@ -490,7 +490,7 @@
       'Move in: ' + data.move_in,
       'People: ' + data.occupants,
       'Parking: ' + data.parking,
-      'Storage locker: ' + data.storage,
+      'Storage unit: ' + data.storage,
       '',
       data.notes
     ].join('\n');
@@ -593,7 +593,7 @@
       _template: 'table',
       _captcha: 'false',
       _replyto: d.email,
-      _autoresponse: 'Thanks for getting in touch about The Xavier at 5 & 7 Charles Street. ' +
+      _autoresponse: 'Thanks for getting in touch about The Xavier at 7 Charles Street. ' +
         'AFO Properties has your viewing request and will be in touch soon. ' +
         'If you would rather talk now, call or text 902.818.6982.',
       Name: d.name,
@@ -603,7 +603,7 @@
       'Move in': d.move_in || 'Not sure yet',
       People: d.occupants || 'Not sure yet',
       Parking: d.parking,
-      'Storage locker': d.storage,
+      'Storage unit': d.storage,
       Message: d.notes || '-'
     };
     return post(EMAIL_ENDPOINT, {
