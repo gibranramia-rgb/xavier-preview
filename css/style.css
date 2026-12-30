@@ -21,7 +21,6 @@
   --cream:     oklch(0.955 0.050 86);  /* the hero wordmark: the lit window at full brightness */
 
   --display: "Newsreader", Georgia, "Times New Roman", serif;
-  --script:  "Pinyon Script", "Snell Roundhand", cursive;  /* the hero name only */
   --body: "Newsreader", Georgia, "Times New Roman", serif;
   --label: "Archivo", "Helvetica Neue", Arial, sans-serif;
 
@@ -163,15 +162,12 @@ main:focus, section[tabindex="-1"]:focus, .form-msg:focus { outline: none; }
   transition: opacity 0.35s var(--ease);
 }
 .site-head.is-solid::before { opacity: 0; }
-/* The scrim used to run the full width, and on desktop the 180px "THE" sits right under it:
-   its top half went grey while "XAVIER" stayed flat cream, which read as gradient text. Over
-   the hero the brand is hidden, so the left side has nothing to protect. Mask the scrim to
-   the nav side. Phones hide "THE" and keep the full scrim. */
-@media (min-width: 761px) {
-  .site-head::before {
-    -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 46%, #000 72%);
-    mask-image: linear-gradient(to right, transparent 0, transparent 46%, #000 72%);
-  }
+/* The scrim used to run the full width, and the hero name sits right under it: its top half
+   went grey, which read as gradient text. Over the hero the brand is hidden, so the left side
+   has nothing to protect. Mask the scrim to the nav side, on phones to the Menu button. */
+.site-head::before {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 46%, #000 72%);
+  mask-image: linear-gradient(to right, transparent 0, transparent 46%, #000 72%);
 }
 /* phones: the header steps aside on the way down and returns on the way up */
 /* Over the hero the header has no ground of its own, and Safari 26 on iPhone and iPad still
@@ -462,7 +458,10 @@ html:not(.js) .head-menu { display: none !important; }
 .hero {
   position: relative;
   container-type: inline-size;
-  min-height: clamp(640px, 100svh, 1120px);
+  /* tall enough to show the whole photo (2400 x 1670), so it runs past the first screen.
+     The slogan stays on the first screen: see the margin on .hero-foot. */
+  --hero-h: max(clamp(640px, 100svh, 1120px), min(69.58vw, 132svh));
+  min-height: var(--hero-h);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -478,7 +477,8 @@ html:not(.js) .head-menu { display: none !important; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 38%;
+  /* from the top: the sky up there is the room the name sits in */
+  object-position: 50% 0;
 }
 .hero-media .h-dark, .hero-media video { opacity: 0; }
 .will-dusk .hero-media .h-dark { opacity: 1; }
@@ -508,42 +508,35 @@ html:not(.js) .head-menu { display: none !important; }
 .site-head .brand { transition: opacity 0.35s var(--ease); }
 .js .site-head:not(.is-solid) .brand { opacity: 0; visibility: hidden; }
 
-/* Casa Momo's hero, in the Xavier's own type and colour. Measured on the reference at
-   849x1049: the film fills the frame, the name is split across the diagonal — CASA at the
-   top left, MOMO at the bottom right, 106px, cream — and the bottom left carries a small
-   two-line slogan in the same cream with a solid cream button under it. The left block
-   sits a little clear of the floor (its button ends 44px up) while the wordmark runs to
-   within 4px of it. Both halves of the name are Pinyon Script (AFO asked for a cursive name,
-   21 December 2026), not the expanded Archivo the footer wordmark uses, and the cream is the Xavier's own amber at full brightness —
-   none of the reference's tokens or faces came across. */
-.word-a, .hero-mark {
+/* The name, whole, in the top left corner, with the slogan alone on the floor below it.
+   Until 30 December 2026 it was split across the diagonal, THE top left and XAVIER bottom
+   right, and from 21 December it was cursive. AFO asked for it together in the corner, in
+   the face it had first: Newsreader capitals. The cream is the Xavier's own amber at full
+   brightness. */
+.hero-mark {
   /* margin-block only: a blanket `margin: 0` here would cancel the auto inline margins
-     set below and strand the word off its gutter */
+     and strand the name off its gutter */
   margin-block: 0;
-  font-family: var(--script);
-  font-weight: 400;
-  font-size: clamp(3rem, 14vw, 19rem);
-  line-height: 1;
-  color: var(--cream);
-}
-.word-a {
   width: var(--col);
   margin-inline: auto;
-  /* keeps the top of the T and the h off the top edge */
-  padding-top: clamp(20px, 2.4vw, 40px);
+  padding-top: clamp(24px, 2.7vw, 50px);
+  font-family: var(--display);
+  font-weight: 700;
+  /* sized to stay in the sky, clear of the pale wall it would fade into */
+  font-size: clamp(3.4rem, 8.2vw, 11rem);
+  line-height: 0.92;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  color: var(--cream);
 }
-/* the floor of the hero: slogan and action on the left, the second half of the name on the
-   right, their baselines held apart by align-items: end */
+.hero-mark span { display: block; }
+/* the floor of the hero: the slogan and the facts */
 .hero-foot {
   width: var(--col);
   margin-inline: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: clamp(20px, 3vw, 56px);
   padding-bottom: clamp(6px, 0.9vw, 20px);
+  margin-bottom: max(0px, calc(var(--hero-h) - max(640px, 100svh)));
 }
-.hero-mark { text-align: right; }
 .hero-body {
   max-width: 34ch;
   /* lifts the slogan off the floor the way the reference does, instead of letting it hang
@@ -584,36 +577,35 @@ html:not(.js) .head-menu { display: none !important; }
   margin-inline: auto;
 }
 
+/* a pool of night behind the slogan, tied to the first screen like the slogan itself: on a
+   short window it lands on the orange maple, and amber on orange does not read */
+@media (min-width: 761px) {
+  .hero-media::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 36vw 210px at 13% calc(max(640px, 100svh) - 120px),
+      oklch(0.14 0.016 255 / 0.62) 0%,
+      oklch(0.14 0.016 255 / 0.5) 45%,
+      oklch(0.14 0.016 255 / 0.18) 78%,
+      oklch(0.14 0.016 255 / 0) 100%);
+  }
+}
+
 @media (max-width: 760px) {
-  .hero { min-height: calc(100svh - 56px); }
+  .hero { --hero-h: calc(100svh - 56px); }
+  .hero-foot { margin-bottom: 0; }
   /* the film fills the frame on a phone too, so the night below it is scrim, not a ledge */
-  .hero-media img, .hero-media video { object-position: 46% 32%; height: 100%; }
+  .hero-media img, .hero-media video { object-position: 46% 32%; height: 110%; }
   .hero::before {
     background: linear-gradient(to bottom,
-      oklch(0.14 0.016 255 / 0.52) 0%,
-      oklch(0.14 0.016 255 / 0.12) 18%,
-      oklch(0.14 0.016 255 / 0) 34%,
+      oklch(0.14 0.016 255 / 0.66) 0%,
+      oklch(0.14 0.016 255 / 0.56) 15%,
+      oklch(0.14 0.016 255 / 0) 36%,
       oklch(0.16 0.015 255 / 0.74) 66%,
       oklch(0.16 0.015 255 / 0.94) 100%);
   }
-  /* No room for the diagonal on a phone, so the two halves stack flush left instead and
-     both are cut to fit the column. 2.75 is the em width of Xavier in Pinyon Script plus
-     slack, so the longer word lands just inside the gutter. */
-  .word-a { display: none; }
-  /* with the top word gone the hero has one flex child left, and space-between parks a
-     lone child at the start — the whole block landed under the nav. Pin it to the floor. */
-  .hero { justify-content: flex-end; }
-  .hero-foot { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .hero-mark {
-    text-align: left;
-    white-space: nowrap;
-    font-size: calc((100cqw - var(--gutter) * 2) / 2.75);
-    line-height: 0.86;
-  }
-  /* "The" comes back as the mark's own first line rather than as a reordered .word-a, so
-     nothing in the flow is moved out of DOM order. Both halves are decorative; the heading
-     and the fact are what a screen reader reads here. */
-  .hero-mark::before { content: "The"; display: block; }
+  /* THE sits beside the Menu button and XAVIER under it, both above the roofline */
+  .hero-mark { padding-top: 16px; font-size: clamp(2.5rem, min(20vw, 11.2svh), 8rem); }
   .hero-body { max-width: none; padding-bottom: clamp(22px, 7vw, 36px); }
 }
 
@@ -1064,12 +1056,11 @@ html.js .open.is-in { clip-path: inset(0 0 0 0); }
 
      - the base, everywhere: a vertical stack. Four full-width bars; tap one and it slides
        open downward. This is what a phone and a touch tablet get.
-     - from 900px WITH a real pointer: the same thing turned ninety degrees. Four thin
-       spines side by side; hover one and it slides open sideways.
+     - from 900px WITH a real pointer: the open layout on the left, and the other three
+       as rows stacked beside it. Click a row to open it.
 
    Both open the whole layout at once — plan, price, description, every suite, and the
-   booking button. There is no second toggle inside an open card: the slide IS the
-   disclosure. The swipe carousel these replaced, with its dots and arrows, is gone; so is
+   booking button. There is no second toggle inside an open card. The swipe carousel these replaced, with its dots and arrows, is gone; so is
    the separate `#layouts` drawer that every card used to link down to. */
 .sec-intro { margin: 14px 0 0; max-width: 52ch; font-size: var(--fs-ui); line-height: 1.6; color: var(--ink-soft); }
 
@@ -1105,8 +1096,8 @@ html.js .open.is-in { clip-path: inset(0 0 0 0); }
 }
 .tc-inner { overflow: hidden; min-height: 0; }
 
-/* The spine is the control. One button, both shapes: a full-width bar here, a vertical
-   rail in the accordion below. It is a real <button>, which is what makes the whole
+/* The spine is the control. One button, both shapes: a full-width bar here, a row
+   beside the open layout below. It is a real <button>, which is what makes the whole
    section reachable by keyboard in either shape. */
 .tc-spine {
   display: flex; align-items: center; gap: clamp(12px, 3vw, 24px);
@@ -1215,62 +1206,45 @@ html.js .open.is-in { clip-path: inset(0 0 0 0); }
 }
 
 /* ------------------------------------------------------------------------------------
-   The second shape. From 900px with a real pointer the stack turns on its side: four thin
-   spines, and the one you click slides open while the other three give up their width.
+   The second shape. From 900px with a real pointer the open layout stands on the left and
+   the other three are rows stacked beside it, reading the right way up. Click a row and it
+   takes the open place; the one it replaces goes back into the list, in the same order.
+   Until 30 December 2026 the three were vertical rails with their names on their side.
    It stays open until another is clicked, so moving the mouse never changes what you are
    reading. Gated on (hover: hover) as well as width, because a touch tablet at 1024px has
    nothing to hover with and keeps the stack.
-
-   `--open` is a registered custom property, so the whole state rides one interpolated
-   number — the card's flex-grow, the spine fading out, the panel fading in — instead of
-   three sets of selectors having to agree with each other on timing. Without @property
-   support it switches discretely: the accordion still works, it just does not slide.
    ------------------------------------------------------------------------------------ */
-@property --open {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
+@keyframes tc-in { from { opacity: 0; } }
 
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   .types-grid {
-    --tgap: clamp(8px, 0.8vw, 14px);
-    display: flex; flex-wrap: nowrap; gap: var(--tgap);
-    align-items: stretch;
+    display: grid; gap: clamp(8px, 0.8vw, 14px);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
     height: clamp(500px, 60vh, 660px);
     border-top: 0;
-    /* the row is the ruler the open width is measured against, below */
-    container-type: inline-size;
   }
 
   .type-card {
-    --open: 0;
-    display: block;
-    flex: 1 1 0; min-width: 0; height: 100%;
-    flex-grow: calc(1 + 5 * var(--open));
+    display: block; grid-column: 2;
+    min-width: 0; min-height: 0;
     background: var(--panel); border: 0; overflow: hidden;
-    transition: --open 0.62s var(--ease), background 0.4s var(--ease);
+    transition: background 0.4s var(--ease);
   }
   /* Open is the card that was clicked (motion.js sets .is-open, and opens the first on
-     load so the section never greets anyone as four blank columns). Without script the
-     first simply stands open. */
-  .type-card.is-open, html:not(.js) .type-card:first-child { --open: 1; }
-  .type-card.is-open { background: var(--panel); }
-  /* a closed rail is a button: it says so under the cursor */
+     load so the section never greets anyone without a plan). Without script the first
+     simply stands open. */
+  .type-card.is-open, html:not(.js) .type-card:first-child { grid-column: 1; grid-row: 1 / -1; }
+  /* a closed row is a button: it says so under the cursor */
   .type-card:not(.is-open) { cursor: pointer; }
   .type-card:not(.is-open):hover { background: oklch(0.935 0.007 85); }
 
-  /* The content is laid out at the open width and revealed by the card's own clipping, so
-     nothing reflows while the card slides — a plan and three lines of type rewrapping
-     through 600px of travel is the thing that makes these look cheap.
-     Opacity, not visibility: a collapsed card has to stay tabbable, because focus is the
-     only way a keyboard can open one. */
-  .tc-inner {
+  .tc-inner { display: none; }
+  .type-card.is-open .tc-inner, html:not(.js) .type-card:first-child .tc-inner {
     display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     align-items: stretch;
-    width: calc((100cqw - 3 * var(--tgap)) * 0.6667 - 4px);
-    height: 100%; min-height: 0; overflow: visible;
-    opacity: calc((var(--open) - 0.4) * 2.5);
+    height: 100%;
+    animation: tc-in 0.45s var(--ease);
   }
   /* Plan and text side by side, never stacked: stacked, the plan's 4:3 would run 610px
      tall inside a 540px card and shove the table off the bottom. */
@@ -1298,21 +1272,19 @@ html.js .open.is-in { clip-path: inset(0 0 0 0); }
     padding: clamp(14px, 1.6vw, 22px) clamp(18px, 1.8vw, 26px) clamp(18px, 1.8vw, 26px);
   }
 
-  /* the rail: the card's collapsed face, laid over it and faded out as it opens */
+  /* the closed row: the phone's bar, filling its third of the column. It stays in place
+     but unseen on the open card, so the keyboard focus that opened it is not lost. */
   .tc-spine {
     position: absolute; inset: 0; z-index: 1;
-    display: flex; flex-direction: column;
-    align-items: flex-start; justify-content: space-between;
-    padding: clamp(18px, 1.8vw, 28px) clamp(16px, 1.5vw, 24px);
-    gap: 0;
-    /* the open card's rail must not swallow clicks meant for its links; a closed card's
-       rail is what you click to open it */
-    pointer-events: none;
-    opacity: calc(1 - var(--open) * 2.6);
+    padding: 16px clamp(18px, 1.8vw, 28px);
+    /* on a narrow window the price drops under the name instead of breaking it in two */
+    flex-wrap: wrap; align-content: center; gap: 12px 16px;
   }
-  .type-card:not(.is-open) .tc-spine { pointer-events: auto; }
+  .tc-spine-name { white-space: nowrap; }
+  .type-card.is-open .tc-spine, html:not(.js) .type-card:first-child .tc-spine { opacity: 0; pointer-events: none; }
   .tc-spine:hover { background: none; }
-  /* the rail is a rail, not a heading, so the panel says the name and the price here */
+  .tc-spine-caret { display: none; }
+  /* the row is a button, not a heading, so the panel says the name and the price here */
   .tc-head {
     position: static; width: auto; height: auto;
     margin: 0; overflow: visible; clip-path: none; white-space: normal;
@@ -1320,13 +1292,6 @@ html.js .open.is-in { clip-path: inset(0 0 0 0); }
     gap: 4px 16px; flex-wrap: wrap;
   }
   .type-card.is-open::after { display: none; }
-  .tc-spine-text { display: contents; }
-  .tc-spine-count { order: -1; }
-  .tc-spine-price, .tc-spine-caret { display: none; }
-  .tc-spine-count, .tc-spine-name {
-    writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;
-  }
-  .tc-spine-name { font-size: clamp(1.4rem, 2.1vw, 2.2rem); line-height: 1; }
 
   /* The Den's 17 rows will not fit a fixed-height card at a 44px tap target, so the list
      is the thing that scrolls and "Book a viewing" stays pinned under it. The wheel over
@@ -1339,4 +1304,5 @@ html.js .open.is-in { clip-path: inset(0 0 0 0); }
 
 @media (prefers-reduced-motion: reduce) {
   .type-card, .tc-spine-caret, .tc-plan { transition: none; }
+  .type-card .tc-inner { animation: none !important; }
 }

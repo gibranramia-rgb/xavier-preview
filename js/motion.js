@@ -41,8 +41,8 @@
   var nights = Array.prototype.slice.call(document.querySelectorAll('.on-dark:not(.hero)'));
   function setHead() {
     if (!head || !hero) return;
-    /* solid before the big wordmark slides under the menu, so the links stay readable */
-    var word = hero.querySelector('.hero-mark');
+    /* solid before the slogan slides under the menu, so the links stay readable */
+    var word = hero.querySelector('.hero-body');
     var limit = (word ? word.getBoundingClientRect().top + window.scrollY : hero.offsetHeight) - head.offsetHeight - 10;
     head.classList.toggle('is-solid', window.scrollY > limit);
     var probe = head.getBoundingClientRect().bottom / 2;
@@ -298,8 +298,8 @@
 
   /* ---------------- suite explorer ----------------
      One accordion in two shapes (see the CSS for the long version). Stacked and opened by
-     tap everywhere; from 900px with a real pointer it lies on its side. Both open on click
-     and hold that state: the sideways one always has exactly one card open. */
+     tap everywhere; from 900px with a real pointer the open layout stands beside the other
+     three. Both open on click and hold that state: side by side, one card is always open. */
 
   var typesRow = document.querySelector('.types-grid');
   var cards = typesRow ? Array.prototype.slice.call(typesRow.querySelectorAll('.type-card')) : [];
@@ -309,7 +309,7 @@
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   }
 
-  /* From 900px with a real pointer the cards lie side by side. */
+  /* From 900px with a real pointer the open card stands beside the list of the others. */
   var sideways = window.matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
 
   /* Opening a bar pushes everything under it down the page. If the bar you tapped was near
@@ -376,7 +376,7 @@
       if (e.target === card && e.propertyName === 'grid-template-rows') refresh();
     });
 
-    /* In the sideways shape the card has a fixed height and the Den's list is seventeen
+    /* Side by side the open card has a fixed height and the Den's list is seventeen
        rows, so the list scrolls inside it. Lenis listens on the window, so without this the
        wheel over the list scrolls the page instead. Handled by capability rather than with
        a blanket data-lenis-prevent: the list takes the event only while it still has
