@@ -45,6 +45,7 @@
     var word = hero.querySelector('.hero-body');
     var limit = (word ? word.getBoundingClientRect().top + window.scrollY : hero.offsetHeight) - head.offsetHeight - 10;
     head.classList.toggle('is-solid', window.scrollY > limit);
+    head.classList.toggle('has-left', window.scrollY > 24);
     var probe = head.getBoundingClientRect().bottom / 2;
     var dark = nights.some(function (s) {
       var r = s.getBoundingClientRect();
@@ -343,13 +344,96 @@
     cards.forEach(function (c) { setOpen(c, c === shown); });
   }
 
+  /* Side by side, the change reads as one move to the left: the row you clicked heads for the
+     open place, the old plan clears, the new one settles in behind it, and the rows that
+     are left slide to make room for the one coming back. The page is put in its final state
+     first and only drawn from the old one, so a second click part way through is safe. */
+  var EASE = 'cubic-bezier(0.22, 0.68, 0.24, 1)';
+  var moves = [], ghosts = [];
+  function settle() {
+    moves.forEach(function (m) { m.cancel(); });
+    ghosts.forEach(function (g) { g.remove(); });
+    moves = []; ghosts = [];
+  }
+  function move(el, frames, ms, delay) {
+    if (!el) return null;
+    var m = el.animate(frames, { duration: ms, delay: delay || 0, easing: EASE, fill: 'backwards' });
+    moves.push(m);
+    return m;
+  }
+  function ghostOf(el) {
+    var g = el.cloneNode(true);
+    g.classList.add('tc-ghost');
+    g.setAttribute('aria-hidden', 'true');
+    g.removeAttribute('id'); g.removeAttribute('aria-controls');
+    g.inert = true;
+    Array.prototype.forEach.call(g.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
+    ghosts.push(g);
+    return g;
+  }
+  function leave(g, frames) {
+    var m = g.animate(frames, { duration: 170, easing: 'ease-out', fill: 'forwards' });
+    moves.push(m);
+    m.onfinish = function () { g.remove(); };
+  }
+  function swapTo(card) {
+    settle();
+    var prev = cards.filter(function (c) { return c.classList.contains('is-open'); })[0];
+    var show = function () { cards.forEach(function (c) { setOpen(c, c === card); }); };
+    if (still || !prev || !card.animate) { show(); return; }
+
+    var was = cards.map(function (c) { return c.getBoundingClientRect(); });
+    var from = was[cards.indexOf(card)];
+    var oldList = prev.querySelector('.suite-list');
+    var scrolled = oldList ? oldList.scrollTop : 0;
+    var oldBody = ghostOf(prev.querySelector('.tc-inner'));
+    var oldRow = ghostOf(card.querySelector('.tc-spine'));
+    show();
+
+    /* leaving: the old layout fades where it stood, the clicked row moves off to the left */
+    var grid = typesRow.getBoundingClientRect();
+    oldRow.style.left = (from.left - grid.left) + 'px';
+    oldRow.style.top = (from.top - grid.top) + 'px';
+    oldRow.style.width = from.width + 'px';
+    oldRow.style.height = from.height + 'px';
+    card.appendChild(oldBody);
+    typesRow.appendChild(oldRow);
+    var ghostList = oldBody.querySelector('.suite-list');
+    if (ghostList) ghostList.scrollTop = scrolled;
+    leave(oldBody, [{ opacity: 1 }, { opacity: 0 }]);
+    leave(oldRow, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-36px)' }]);
+
+    /* arriving: the plan, then the text in reading order. The plate and the button are the
+       same in every layout, so they hold still and the panel never blinks. */
+    var list = card.querySelector('.suite-list');
+    if (list) list.scrollTop = 0;
+    move(card.querySelector('.fp'), [{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }], 620, 140);
+    ['.tc-head', '.tc-desc', '.suite-list', '.tc-chips', '.tc-note'].forEach(function (q, i) {
+      move(card.querySelector(q), [{ opacity: 0, transform: 'translateX(20px)' }, { opacity: 1, transform: 'none' }], 520, 150 + i * 45);
+    });
+
+    /* the list: rows that moved slide, and the one coming back fades into its place */
+    var filled = false;
+    cards.forEach(function (c, i) {
+      if (c === card) return;
+      var now = c.getBoundingClientRect();
+      if (c === prev) { filled = Math.abs(now.top - from.top) < 2; return; }
+      var dy = was[i].top - now.top;
+      if (Math.abs(dy) > 1) move(c, [{ transform: 'translateY(' + dy + 'px)', zIndex: 1 }, { transform: 'none', zIndex: 1 }], 560);
+    });
+    if (!filled) move(prev, [{ opacity: 0 }, { opacity: 1 }], 420, 160);
+    Array.prototype.forEach.call(prev.querySelector('.tc-spine').children, function (n) {
+      move(n, [{ opacity: 0, transform: 'translateX(-20px)' }, { opacity: 1, transform: 'none' }], 520, 180);
+    });
+  }
+
   cards.forEach(function (card) {
     var spine = card.querySelector('.tc-spine');
     if (spine) spine.addEventListener('click', function () {
       if (sideways.matches) {
         /* clicking the open card keeps it open; clicking another moves the opening there */
         if (card.classList.contains('is-open')) return;
-        cards.forEach(function (other) { setOpen(other, other === card); });
+        swapTo(card);
         return;
       }
       var open = !card.classList.contains('is-open');
@@ -397,6 +481,7 @@
 
   /* the open card carries across a change of shape; side by side, one is always open */
   if (sideways.addEventListener) sideways.addEventListener('change', function () {
+    settle();
     ensureOne();
     refresh();
   });

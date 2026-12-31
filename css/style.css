@@ -169,6 +169,12 @@ main:focus, section[tabindex="-1"]:focus, .form-msg:focus { outline: none; }
   -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 46%, #000 72%);
   mask-image: linear-gradient(to right, transparent 0, transparent 46%, #000 72%);
 }
+/* At the top of the page the sky is dark enough behind the menu on its own, and any scrim
+   there shows as a patch beside the name. It comes in once the photo starts moving under
+   the links (motion.js sets .has-left). */
+@media (min-width: 761px) {
+  .js .site-head:not(.has-left)::before { opacity: 0; }
+}
 /* phones: the header steps aside on the way down and returns on the way up */
 /* Over the hero the header has no ground of its own, and Safari 26 on iPhone and iPad still
    counts it: it decides what to paint behind the status bar from whatever pinned element sits
@@ -508,11 +514,11 @@ html:not(.js) .head-menu { display: none !important; }
 .site-head .brand { transition: opacity 0.35s var(--ease); }
 .js .site-head:not(.is-solid) .brand { opacity: 0; visibility: hidden; }
 
-/* The name, whole, in the top left corner, with the slogan alone on the floor below it.
-   Until 30 December 2026 it was split across the diagonal, THE top left and XAVIER bottom
-   right, and from 21 December it was cursive. AFO asked for it together in the corner, in
-   the face it had first: Newsreader capitals. The cream is the Xavier's own amber at full
-   brightness. */
+/* The name, whole, on one line in the top left corner. AFO asked for it together there, in
+   the face it had first: Newsreader capitals. Stacked over two lines it put all the weight
+   on the left, over the slogan and the facts, and left the right half of the sky empty. On
+   one line each corner holds one thing: name, menu, slogan, facts. Phones keep it stacked.
+   The cream is the Xavier's own amber at full brightness. */
 .hero-mark {
   /* margin-block only: a blanket `margin: 0` here would cancel the auto inline margins
      and strand the name off its gutter */
@@ -522,14 +528,17 @@ html:not(.js) .head-menu { display: none !important; }
   padding-top: clamp(24px, 2.7vw, 50px);
   font-family: var(--display);
   font-weight: 700;
-  /* sized to stay in the sky, clear of the pale wall it would fade into */
-  font-size: clamp(3.4rem, 8.2vw, 11rem);
+  /* the second figure is the room left of the menu: the name is 6.7em wide, and the menu
+     434px, or 325px once it drops a link at 1040px */
+  --menu-w: 434px;
+  font-size: min(8.6vw, calc((100vw - var(--gutter) * 2 - var(--menu-w) - 48px) / 6.7), 11rem);
+  white-space: nowrap;
   line-height: 0.92;
   letter-spacing: -0.012em;
   text-transform: uppercase;
   color: var(--cream);
 }
-.hero-mark span { display: block; }
+@media (max-width: 1040px) { .hero-mark { --menu-w: 325px; } }
 /* the floor of the hero: the slogan and the facts */
 .hero-foot {
   width: var(--col);
@@ -538,7 +547,6 @@ html:not(.js) .head-menu { display: none !important; }
   margin-bottom: max(0px, calc(var(--hero-h) - max(640px, 100svh)));
 }
 .hero-body {
-  max-width: 34ch;
   /* lifts the slogan off the floor the way the reference does, instead of letting it hang
      level with the wordmark's descenders */
   padding-bottom: clamp(16px, 2.4vw, 46px);
@@ -552,7 +560,7 @@ html:not(.js) .head-menu { display: none !important; }
   line-height: 1.14;
   margin: 0;
 }
-.hero h1 .lit { color: var(--window); }
+.hero h1 .lit { color: var(--window); display: block; }
 .hero-fact {
   margin: clamp(10px, 1.1vw, 16px) 0 0;
   font-family: var(--label);
@@ -583,12 +591,23 @@ html:not(.js) .head-menu { display: none !important; }
   .hero-media::after {
     content: "";
     position: absolute; inset: 0;
-    background: radial-gradient(ellipse 36vw 210px at 13% calc(max(640px, 100svh) - 120px),
-      oklch(0.14 0.016 255 / 0.62) 0%,
-      oklch(0.14 0.016 255 / 0.5) 45%,
-      oklch(0.14 0.016 255 / 0.18) 78%,
-      oklch(0.14 0.016 255 / 0) 100%);
+    background:
+      radial-gradient(ellipse 36vw 210px at 13% calc(max(640px, 100svh) - 120px),
+        oklch(0.14 0.016 255 / 0.62) 0%,
+        oklch(0.14 0.016 255 / 0.5) 45%,
+        oklch(0.14 0.016 255 / 0.18) 78%,
+        oklch(0.14 0.016 255 / 0) 100%),
+      radial-gradient(ellipse 34vw 120px at 84% calc(max(640px, 100svh) - 50px),
+        oklch(0.14 0.016 255 / 0.55) 0%,
+        oklch(0.14 0.016 255 / 0.4) 50%,
+        oklch(0.14 0.016 255 / 0) 100%);
   }
+}
+
+/* the floor: slogan in the left corner, facts in the right, on one baseline */
+@media (min-width: 900px) {
+  .hero-body { display: flex; justify-content: space-between; align-items: last baseline; gap: 40px; }
+  .hero-fact { margin: 0; white-space: nowrap; }
 }
 
 @media (max-width: 760px) {
@@ -606,6 +625,10 @@ html:not(.js) .head-menu { display: none !important; }
   }
   /* THE sits beside the Menu button and XAVIER under it, both above the roofline */
   .hero-mark { padding-top: 16px; font-size: clamp(2.5rem, min(20vw, 11.2svh), 8rem); }
+  .hero-mark span { display: block; }
+  /* the address on its own line, so no line ends on a stray dot */
+  .hero-fact b:first-child { display: block; }
+  .hero-fact b:first-child::after { content: none; }
   .hero-body { max-width: none; padding-bottom: clamp(22px, 7vw, 36px); }
 }
 
@@ -1205,6 +1228,21 @@ html.js .open.is-in { clip-path: inset(0 0 0 0); }
   .tc-spine:hover .tc-spine-caret { border-color: var(--ink); }
 }
 
+/* Stacked: the bar unfolds, and the plan and the text settle into the space as it opens
+   instead of being uncovered already in place. They leave quickly, so a closing bar is
+   empty before it is shut. */
+@media not all and (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .js .type-card .tc-media, .js .type-card .tc-panel {
+    opacity: 0; transform: translateY(14px);
+    transition: opacity 0.18s linear, transform 0s linear 0.55s;
+  }
+  .js .type-card.is-open .tc-media, .js .type-card.is-open .tc-panel {
+    opacity: 1; transform: none;
+    transition: opacity 0.5s var(--ease) 0.14s, transform 0.6s var(--ease) 0.14s;
+  }
+  .js .type-card.is-open .tc-panel { transition-delay: 0.22s; }
+}
+
 /* ------------------------------------------------------------------------------------
    The second shape. From 900px with a real pointer the open layout stands on the left and
    the other three are rows stacked beside it, reading the right way up. Click a row and it
@@ -1214,10 +1252,9 @@ html.js .open.is-in { clip-path: inset(0 0 0 0); }
    reading. Gated on (hover: hover) as well as width, because a touch tablet at 1024px has
    nothing to hover with and keeps the stack.
    ------------------------------------------------------------------------------------ */
-@keyframes tc-in { from { opacity: 0; } }
-
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   .types-grid {
+    position: relative;
     display: grid; gap: clamp(8px, 0.8vw, 14px);
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     grid-template-rows: repeat(3, minmax(0, 1fr));
@@ -1244,7 +1281,6 @@ html.js .open.is-in { clip-path: inset(0 0 0 0); }
     display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     align-items: stretch;
     height: 100%;
-    animation: tc-in 0.45s var(--ease);
   }
   /* Plan and text side by side, never stacked: stacked, the plan's 4:3 would run 610px
      tall inside a 540px card and shove the table off the bottom. */
@@ -1292,6 +1328,11 @@ html.js .open.is-in { clip-path: inset(0 0 0 0); }
     gap: 4px 16px; flex-wrap: wrap;
   }
   .type-card.is-open::after { display: none; }
+  /* what is leaving, for the fifth of a second it takes to go (see swapTo in motion.js) */
+  .tc-ghost { pointer-events: none; }
+  .tc-inner.tc-ghost { position: absolute; inset: 0; z-index: 2; }
+  /* it leaves with its own ground, and under any row that is sliding into its place */
+  .tc-spine.tc-ghost, .tc-spine.tc-ghost:hover { inset: auto; z-index: 0; background: var(--panel); }
 
   /* The Den's 17 rows will not fit a fixed-height card at a 44px tap target, so the list
      is the thing that scrolls and "Book a viewing" stays pinned under it. The wheel over
@@ -1304,5 +1345,5 @@ html.js .open.is-in { clip-path: inset(0 0 0 0); }
 
 @media (prefers-reduced-motion: reduce) {
   .type-card, .tc-spine-caret, .tc-plan { transition: none; }
-  .type-card .tc-inner { animation: none !important; }
+  .js .type-card .tc-media, .js .type-card .tc-panel { transition: none; }
 }
